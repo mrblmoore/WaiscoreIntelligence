@@ -49,21 +49,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate next question
   app.post("/api/assessment/:sessionId/next-question", async (req, res) => {
     try {
-      console.log(`[DEBUG] Generating question for session: ${req.params.sessionId}`);
       const { sessionId } = req.params;
       const session = await storage.getAssessmentSession(sessionId);
       
       if (!session) {
-        console.log(`[ERROR] Session not found: ${sessionId}`);
         return res.status(404).json({ error: "Session not found" });
       }
 
-      console.log(`[DEBUG] Current subtest: ${session.currentSubtest}`);
       const questions = await storage.getQuestionsBySession(sessionId);
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
-      console.log(`[DEBUG] Current subtest has ${currentSubtestQuestions.length} questions`);
       
-      console.log(`[DEBUG] Calling AssessmentService.generateNextQuestion...`);
       const questionData = await AssessmentService.generateNextQuestion(
         sessionId,
         session.currentSubtest as any,
@@ -71,7 +66,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         session.participantInfo as any,
         currentSubtestQuestions.map(q => q.aiAnalysis).filter(Boolean)
       );
-      console.log(`[DEBUG] Question generated successfully`);
 
       const question = await storage.createQuestion({
         sessionId,
@@ -82,11 +76,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         score: null,
         timeSpent: null,
       });
-      console.log(`[DEBUG] Question stored with ID: ${question.id}`);
 
       res.json({ question, questionData });
     } catch (error: any) {
-      console.error(`[ERROR] Failed to generate question:`, error);
+      console.error(`Failed to generate question:`, error);
       res.status(500).json({ error: error.message });
     }
   });

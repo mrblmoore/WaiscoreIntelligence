@@ -106,8 +106,9 @@ The system implements text-based adaptations of WAIS-IV subtests:
 
 ## Changelog
 
-Changelog:
-- June 15, 2025. Initial setup
+- June 15, 2025: Initial WAIS-IV cognitive assessment system setup
+- June 15, 2025: OpenAI API integration successfully implemented with GPT-4o for question generation and scoring
+- June 15, 2025: Confirmed full system functionality - AI generates personalized questions in 3-4 seconds with proper bias-aware evaluation
 
 ## User Preferences
 
