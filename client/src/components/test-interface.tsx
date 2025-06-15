@@ -1,0 +1,334 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Clock, ArrowRight, ArrowLeft, Pause, CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import Timer from "@/components/timer";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { SUBTESTS } from "@shared/schema";
+
+interface TestInterfaceProps {
+  sessionId: string;
+  sessionData: any;
+  onComplete: () => void;
+}
+
+export default function TestInterface({ sessionId, sessionData, onComplete }: TestInterfaceProps) {
+  const [currentQuestion, setCurrentQuestion] = useState<any>(null);
+  const [userResponse, setUserResponse] = useState("");
+  const [startTime, setStartTime] = useState<Date | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Get next question
+  const generateQuestionMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", `/api/assessment/${sessionId}/next-question`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCurrentQuestion(data.question);
+      setUserResponse("");
+      setStartTime(new Date());
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Submit answer
+  const submitAnswerMutation = useMutation({
+    mutationFn: async ({ questionId, response, timeSpent }: any) => {
+      const submitResponse = await apiRequest("POST", `/api/assessment/${sessionId}/submit-answer`, {
+        questionId,
+        response,
+        timeSpent,
+      });
+      return submitResponse.json();
+    },
+    onSuccess: (data) => {
+      if (data.isCompleted) {
+        onComplete();
+      } else {
+        // Generate next question
+        generateQuestionMutation.mutate();
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/assessment", sessionId] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Load first question
+  useEffect(() => {
+    if (!currentQuestion && sessionData?.session && !sessionData.session.isCompleted) {
+      generateQuestionMutation.mutate();
+    }
+  }, [sessionData]);
+
+  const handleSubmitAnswer = () => {
+    if (!currentQuestion || !userResponse.trim()) {
+      toast({
+        title: "Please provide an answer",
+        description: "You must enter a response before continuing.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const timeSpent = startTime ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000) : 0;
+    
+    submitAnswerMutation.mutate({
+      questionId: currentQuestion.id,
+      response: userResponse,
+      timeSpent,
+    });
+  };
+
+  const handleSkipQuestion = () => {
+    const timeSpent = startTime ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000) : 0;
+    
+    submitAnswerMutation.mutate({
+      questionId: currentQuestion.id,
+      response: "",
+      timeSpent,
+    });
+  };
+
+  if (!sessionData?.session) {
+    return <div>Loading...</div>;
+  }
+
+  const session = sessionData.session;
+  const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
+  const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
+  const progress = ((currentSubtestIndex + 1) / SUBTESTS.length) * 100;
+
+  return (
+    <div className="space-y-6">
+      {/* Progress Card */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-4">
+              <div className="text-sm text-slate-600">
+                Current Subtest: <span className="font-medium text-slate-900">{currentSubtest?.name.replace('_', ' ').toUpperCase()}</span>
+              </div>
+              <div className="text-sm text-slate-600">
+                Domain: <Badge variant="secondary">{currentSubtest?.domain}</Badge>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              {currentQuestion && startTime && (
+                <Timer startTime={startTime} timeLimit={currentSubtest?.timeLimit || 60} />
+              )}
+              <div className="text-sm">
+                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                  <CheckCircle className="h-3 w-3 mr-1" />
+                  On Track
+                </Badge>
+              </div>
+            </div>
+          </div>
+          
+          <Progress value={progress} className="w-full mb-4" />
+          
+          {/* Subtest Navigation */}
+          <div className="flex flex-wrap gap-2">
+            {SUBTESTS.map((subtest, index) => {
+              let status = "upcoming";
+              if (index < currentSubtestIndex) status = "completed";
+              if (index === currentSubtestIndex) status = "current";
+              
+              return (
+                <div key={subtest.name} className="flex items-center space-x-1 text-xs">
+                  <div className={`w-3 h-3 rounded-full ${
+                    status === "completed" ? "bg-green-500" :
+                    status === "current" ? "bg-clinical-blue" :
+                    "bg-slate-300"
+                  }`} />
+                  <span className={
+                    status === "current" ? "text-slate-900 font-medium" :
+                    status === "completed" ? "text-slate-600" :
+                    "text-slate-400"
+                  }>
+                    {subtest.name.replace('_', ' ')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Question Card */}
+      {currentQuestion && (
+        <Card>
+          <CardHeader className="border-b border-slate-200">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg">
+                {currentSubtest?.name.replace('_', ' ').toUpperCase()} Subtest
+              </CardTitle>
+              <Badge variant="secondary">{currentSubtest?.domain}</Badge>
+            </div>
+            <p className="text-slate-600">
+              {getSubtestInstructions(session.currentSubtest)}
+            </p>
+          </CardHeader>
+          
+          <CardContent className="p-8">
+            <div className="mb-8">
+              <div className="text-xl font-medium text-slate-900 mb-4">
+                {currentQuestion.questionData?.question}
+              </div>
+              {currentQuestion.questionData?.hint && (
+                <Alert className="bg-blue-50 border-l-4 border-clinical-blue">
+                  <AlertDescription>
+                    💡 {currentQuestion.questionData.hint}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+
+            {/* Response Area */}
+            <div className="space-y-4">
+              <label className="block text-sm font-medium text-slate-700">Your Response:</label>
+              
+              {renderResponseInput(session.currentSubtest, userResponse, setUserResponse)}
+              
+              <div className="flex justify-between items-center text-sm text-slate-500">
+                <span>Be specific and comprehensive in your response</span>
+                <span>{userResponse.length}/500 characters</span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-between mt-8 pt-6 border-t border-slate-200">
+              <Button
+                variant="outline"
+                onClick={handleSkipQuestion}
+                disabled={submitAnswerMutation.isPending}
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Skip Question
+              </Button>
+              <div className="space-x-3">
+                <Button variant="outline">
+                  <Pause className="mr-2 h-4 w-4" />
+                  Save & Pause
+                </Button>
+                <Button
+                  onClick={handleSubmitAnswer}
+                  disabled={submitAnswerMutation.isPending || !userResponse.trim()}
+                  className="bg-clinical-blue hover:bg-blue-700 text-white"
+                >
+                  {submitAnswerMutation.isPending ? "Submitting..." : "Submit Answer"}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {generateQuestionMutation.isPending && (
+        <Card>
+          <CardContent className="p-8 text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-clinical-blue mx-auto mb-4"></div>
+            <p className="text-slate-600">Generating next question...</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function getSubtestInstructions(subtest: string): string {
+  switch (subtest) {
+    case "vocabulary":
+      return "Define the meaning of the given word as clearly and completely as possible.";
+    case "similarities":
+      return "Explain how these two things are similar or alike.";
+    case "arithmetic":
+      return "Solve the following problem without using pencil, paper, or calculator.";
+    case "digit_span":
+      return "Repeat the following number sequence in reverse order.";
+    case "logic_sequences":
+      return "Complete the logical sequence or pattern.";
+    case "pattern_completion":
+      return "Identify what comes next in the pattern.";
+    default:
+      return "Follow the instructions provided with the question.";
+  }
+}
+
+function renderResponseInput(subtest: string, value: string, onChange: (value: string) => void) {
+  switch (subtest) {
+    case "arithmetic":
+      return (
+        <div className="flex items-center space-x-3 max-w-md">
+          <Input
+            type="number"
+            placeholder="0"
+            value={value.split('|')[0] || ""}
+            onChange={(e) => onChange(`${e.target.value}|${value.split('|')[1] || 'number'}`)}
+            className="text-center text-lg"
+          />
+          <Select 
+            value={value.split('|')[1] || 'number'} 
+            onValueChange={(unit) => onChange(`${value.split('|')[0] || ''}|${unit}`)}
+          >
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="number">number</SelectItem>
+              <SelectItem value="mph">mph</SelectItem>
+              <SelectItem value="minutes">minutes</SelectItem>
+              <SelectItem value="dollars">dollars</SelectItem>
+              <SelectItem value="percent">percent</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      );
+    
+    case "digit_span":
+      return (
+        <Input
+          type="text"
+          placeholder="Enter digits separated by spaces"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="text-center text-xl font-mono tracking-wider max-w-md mx-auto"
+        />
+      );
+    
+    default:
+      return (
+        <Textarea
+          rows={4}
+          placeholder="Type your answer here..."
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="resize-none"
+          maxLength={500}
+        />
+      );
+  }
+}

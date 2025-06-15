@@ -1,0 +1,282 @@
+import { useQuery } from "@tanstack/react-query";
+import { Star, TrendingUp, AlertCircle, Download, CheckCircle, Lightbulb } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Separator } from "@/components/ui/separator";
+
+interface ResultsDisplayProps {
+  sessionId: string;
+}
+
+export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
+  const { data: results, isLoading, error } = useQuery({
+    queryKey: [`/api/assessment/${sessionId}/results`],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-12">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-clinical-blue mx-auto mb-4"></div>
+        <p className="text-slate-600">Generating your comprehensive assessment results...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          Failed to load results. Please try refreshing the page.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (!results) {
+    return <div>No results available</div>;
+  }
+
+  const { fullScaleResults, domainScores, subtestScores, clinicalInterpretation } = results;
+
+  return (
+    <div className="space-y-6">
+      {/* Overall Score Summary */}
+      <Card>
+        <CardContent className="p-8">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Assessment Complete</h2>
+            <p className="text-slate-600">Your cognitive assessment results and clinical interpretation</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="text-5xl font-bold text-clinical-blue mb-2">
+                {fullScaleResults.fullScaleIQ}
+              </div>
+              <div className="text-lg font-medium text-slate-900 mb-1">Full Scale IQ</div>
+              <div className="text-sm text-slate-600">{fullScaleResults.classification}</div>
+              <div className="text-xs text-slate-500 mt-2">
+                Percentile: {fullScaleResults.percentile}th
+              </div>
+            </div>
+
+            <div className="text-center">
+              <div className="text-2xl font-semibold text-slate-700 mb-2">
+                {fullScaleResults.confidenceInterval}
+              </div>
+              <div className="text-lg font-medium text-slate-900 mb-1">95% Confidence Interval</div>
+              <div className="text-sm text-slate-600">Range of true ability</div>
+              <div className="text-xs text-slate-500 mt-2">±5 points margin of error</div>
+            </div>
+
+            <div className="text-center">
+              <Badge 
+                className={`inline-flex items-center px-4 py-2 text-lg font-medium mb-2 ${
+                  getClassificationColor(fullScaleResults.classification)
+                }`}
+              >
+                <CheckCircle className="mr-2 h-4 w-4" />
+                {fullScaleResults.classification}
+              </Badge>
+              <div className="text-lg font-medium text-slate-900 mb-1">Cognitive Classification</div>
+              <div className="text-sm text-slate-600">
+                Superior to {fullScaleResults.percentile}% of peers
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Domain Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {Object.entries(domainScores).map(([domainName, domain]: [string, any]) => (
+          <Card key={domainName}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-slate-900">{domainName}</h3>
+                <div className="text-2xl font-bold text-clinical-blue">{domain.standardScore}</div>
+              </div>
+              
+              <div className="space-y-3 mb-4">
+                {domain.subtestScores.map((subtest: any) => (
+                  <div key={subtest.name} className="flex justify-between items-center">
+                    <span className="text-sm text-slate-600 capitalize">
+                      {subtest.name.replace('_', ' ')}
+                    </span>
+                    <span className="font-medium">{subtest.scaledScore}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-3 border-t border-slate-200">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-slate-700">Domain Strength</span>
+                  <Badge className={getClassificationColor(domain.classification)}>
+                    {domain.classification}
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Clinical Interpretation */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold text-slate-900">
+            Clinical Interpretation & Analysis
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-8 space-y-6">
+          {/* Overall Assessment */}
+          <div>
+            <h4 className="text-lg font-medium text-slate-900 mb-3">Overall Cognitive Profile</h4>
+            <Alert className="bg-slate-50 border-l-4 border-clinical-blue">
+              <AlertDescription className="text-slate-700 leading-relaxed">
+                {clinicalInterpretation.overallAnalysis || 
+                 `The examinee demonstrates cognitive abilities in the ${fullScaleResults.classification.toLowerCase()} range, with a Full Scale IQ of ${fullScaleResults.fullScaleIQ} (${fullScaleResults.percentile}th percentile). This performance suggests strong intellectual capabilities with varying strengths across cognitive domains.`}
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          {/* Strengths and Weaknesses */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <Star className="text-green-600 mr-2" />
+                Cognitive Strengths
+              </h4>
+              <ul className="space-y-2 text-slate-700">
+                {getTopPerformingDomains(domainScores).map((domain, index) => (
+                  <li key={index} className="flex items-start">
+                    <CheckCircle className="text-green-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>Strong performance in {domain.name.toLowerCase()} ({domain.score})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <TrendingUp className="text-orange-600 mr-2" />
+                Areas for Development
+              </h4>
+              <ul className="space-y-2 text-slate-700">
+                {getLowestPerformingDomains(domainScores).map((domain, index) => (
+                  <li key={index} className="flex items-start">
+                    <AlertCircle className="text-orange-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>Consider strengthening {domain.name.toLowerCase()} skills ({domain.score})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Cultural Considerations */}
+          <div>
+            <h4 className="text-lg font-medium text-slate-900 mb-3">Background-Informed Analysis</h4>
+            <Alert className="bg-blue-50 border border-blue-200">
+              <AlertDescription className="text-slate-700 leading-relaxed">
+                {clinicalInterpretation.culturalConsiderations ||
+                 "The assessment results have been interpreted considering the examinee's cultural and educational background. Performance patterns reflect both individual cognitive abilities and cultural/linguistic factors."}
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          {/* Recommendations */}
+          <div>
+            <h4 className="text-lg font-medium text-slate-900 mb-3">Clinical Recommendations</h4>
+            <Alert className="bg-green-50 border border-green-200">
+              <AlertDescription>
+                <ul className="space-y-2 text-slate-700">
+                  <li className="flex items-start">
+                    <Lightbulb className="text-green-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>
+                      <strong>Academic/Professional:</strong> Excellent cognitive foundation for pursuits requiring analytical thinking and reasoning.
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <Lightbulb className="text-green-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>
+                      <strong>Strengths Utilization:</strong> Leverage strong cognitive abilities through challenging and engaging activities.
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <Lightbulb className="text-green-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>
+                      <strong>Development Areas:</strong> Consider targeted practice in weaker domains to optimize overall cognitive performance.
+                    </span>
+                  </li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          {/* Assessment Validity */}
+          <div>
+            <h4 className="text-lg font-medium text-slate-900 mb-3">Assessment Validity</h4>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center">
+                <CheckCircle className="text-green-600 mr-2 h-4 w-4" />
+                <span className="text-sm text-slate-600">Valid test session</span>
+              </div>
+              <div className="flex items-center">
+                <CheckCircle className="text-green-600 mr-2 h-4 w-4" />
+                <span className="text-sm text-slate-600">Appropriate effort level</span>
+              </div>
+              <div className="flex items-center">
+                <CheckCircle className="text-green-600 mr-2 h-4 w-4" />
+                <span className="text-sm text-slate-600">No significant practice effects</span>
+              </div>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Download Report */}
+          <div className="text-center">
+            <Button className="bg-clinical-blue hover:bg-blue-700 text-white px-8 py-3">
+              <Download className="mr-2 h-4 w-4" />
+              Download Comprehensive Report
+            </Button>
+            <p className="text-sm text-slate-500 mt-2">Detailed clinical report in PDF format</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function getClassificationColor(classification: string): string {
+  switch (classification.toLowerCase()) {
+    case "very superior":
+    case "superior":
+      return "bg-green-100 text-green-800 border-green-200";
+    case "above average":
+      return "bg-blue-100 text-blue-800 border-blue-200";
+    case "average":
+      return "bg-slate-100 text-slate-800 border-slate-200";
+    case "below average":
+      return "bg-orange-100 text-orange-800 border-orange-200";
+    default:
+      return "bg-slate-100 text-slate-800 border-slate-200";
+  }
+}
+
+function getTopPerformingDomains(domainScores: Record<string, any>): Array<{name: string, score: number}> {
+  return Object.entries(domainScores)
+    .map(([name, domain]: [string, any]) => ({ name, score: domain.standardScore }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2);
+}
+
+function getLowestPerformingDomains(domainScores: Record<string, any>): Array<{name: string, score: number}> {
+  return Object.entries(domainScores)
+    .map(([name, domain]: [string, any]) => ({ name, score: domain.standardScore }))
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 2);
+}

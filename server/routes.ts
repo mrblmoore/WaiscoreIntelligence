@@ -1,0 +1,218 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { participantInfoSchema, SUBTESTS } from "@shared/schema";
+import { AssessmentService } from "./services/assessment";
+import { nanoid } from "nanoid";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Create new assessment session
+  app.post("/api/assessment/start", async (req, res) => {
+    try {
+      const participantInfo = participantInfoSchema.parse(req.body);
+      const sessionId = nanoid();
+
+      const session = await storage.createAssessmentSession({
+        sessionId,
+        participantInfo,
+        currentSubtest: SUBTESTS[0].name,
+        currentQuestionIndex: 0,
+        subtestResponses: {},
+        scores: null,
+        isCompleted: false,
+      });
+
+      res.json({ sessionId, session });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Get session info
+  app.get("/api/assessment/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      const questions = await storage.getQuestionsBySession(sessionId);
+      res.json({ session, questions });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Generate next question
+  app.post("/api/assessment/:sessionId/next-question", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      const questions = await storage.getQuestionsBySession(sessionId);
+      const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
+      
+      const questionData = await AssessmentService.generateNextQuestion(
+        sessionId,
+        session.currentSubtest as any,
+        currentSubtestQuestions.length,
+        session.participantInfo as any,
+        currentSubtestQuestions.map(q => q.aiAnalysis).filter(Boolean)
+      );
+
+      const question = await storage.createQuestion({
+        sessionId,
+        subtest: session.currentSubtest!,
+        questionData,
+        userResponse: null,
+        aiAnalysis: null,
+        score: null,
+        timeSpent: null,
+      });
+
+      res.json({ question, questionData });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Submit answer
+  app.post("/api/assessment/:sessionId/submit-answer", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { questionId, response, timeSpent } = req.body;
+
+      const session = await storage.getAssessmentSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      const question = await storage.updateQuestion(questionId, {
+        userResponse: response,
+        timeSpent,
+      });
+
+      if (!question) {
+        return res.status(404).json({ error: "Question not found" });
+      }
+
+      // Score the response
+      const analysis = await AssessmentService.scoreUserResponse(
+        question.subtest as any,
+        question.questionData,
+        response,
+        session.participantInfo as any,
+        timeSpent
+      );
+
+      await storage.updateQuestion(questionId, {
+        aiAnalysis: analysis,
+        score: analysis.scaledScore,
+      });
+
+      // Check if subtest is complete (typically 10-15 questions per subtest)
+      const questions = await storage.getQuestionsBySession(sessionId);
+      const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
+      const questionsPerSubtest = 12; // Configurable
+
+      let nextSubtest = session.currentSubtest;
+      let isCompleted = false;
+
+      if (currentSubtestQuestions.length >= questionsPerSubtest) {
+        const currentIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
+        if (currentIndex < SUBTESTS.length - 1) {
+          nextSubtest = SUBTESTS[currentIndex + 1].name;
+        } else {
+          isCompleted = true;
+        }
+      }
+
+      await storage.updateAssessmentSession(sessionId, {
+        currentSubtest: nextSubtest,
+        isCompleted,
+        completedAt: isCompleted ? new Date() : null,
+      });
+
+      res.json({ analysis, isCompleted, nextSubtest });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get results
+  app.get("/api/assessment/:sessionId/results", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      if (!session.isCompleted) {
+        return res.status(400).json({ error: "Assessment not completed" });
+      }
+
+      const questions = await storage.getQuestionsBySession(sessionId);
+      
+      // Calculate subtest scores
+      const subtestScores: Record<string, any> = {};
+      for (const subtest of SUBTESTS) {
+        const subtestQuestions = questions.filter(q => q.subtest === subtest.name);
+        const scores = subtestQuestions.map(q => q.aiAnalysis?.scaledScore || 10).filter(Boolean);
+        
+        if (scores.length > 0) {
+          const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+          subtestScores[subtest.name] = {
+            rawScore: scores.reduce((a, b) => a + b, 0),
+            scaledScore: Math.round(avgScore),
+            domain: subtest.domain,
+            questions: subtestQuestions.length,
+          };
+        }
+      }
+
+      // Calculate domain scores
+      const domainScores = AssessmentService.calculateDomainScores(subtestScores);
+      
+      // Calculate Full Scale IQ
+      const fullScaleResults = AssessmentService.calculateFullScaleIQ(domainScores);
+
+      // Generate clinical interpretation
+      const clinicalInterpretation = await AssessmentService.generateFinalReport({
+        participantInfo: session.participantInfo,
+        subtestScores,
+        domainScores,
+        fullScaleResults,
+        sessionData: { questionsAnswered: questions.length, totalTime: null }
+      });
+
+      const results = {
+        fullScaleResults,
+        domainScores,
+        subtestScores,
+        clinicalInterpretation,
+        participantInfo: session.participantInfo,
+      };
+
+      // Update session with final scores
+      await storage.updateAssessmentSession(sessionId, {
+        scores: results,
+      });
+
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

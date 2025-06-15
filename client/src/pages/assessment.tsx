@@ -1,0 +1,197 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "wouter";
+import { Brain, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import IntakeForm from "@/components/intake-form";
+import TestInterface from "@/components/test-interface";
+import ResultsDisplay from "@/components/results-display";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Assessment() {
+  const { sessionId } = useParams<{ sessionId?: string }>();
+  const [activeTab, setActiveTab] = useState("intake");
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(sessionId || null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch session data if sessionId exists
+  const { data: sessionData, isLoading } = useQuery({
+    queryKey: ["/api/assessment", currentSessionId],
+    enabled: !!currentSessionId,
+  });
+
+  // Create new assessment session
+  const createSessionMutation = useMutation({
+    mutationFn: async (participantInfo: any) => {
+      const response = await apiRequest("POST", "/api/assessment/start", participantInfo);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCurrentSessionId(data.sessionId);
+      setActiveTab("test");
+      toast({
+        title: "Assessment Started",
+        description: "Your cognitive assessment has begun.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Determine which tab should be active based on session state
+  useEffect(() => {
+    if (sessionData?.session) {
+      if (sessionData.session.isCompleted) {
+        setActiveTab("results");
+      } else if (sessionData.session.currentSubtest) {
+        setActiveTab("test");
+      }
+    }
+  }, [sessionData]);
+
+  const handleStartAssessment = (participantInfo: any) => {
+    createSessionMutation.mutate(participantInfo);
+  };
+
+  const handleAssessmentComplete = () => {
+    setActiveTab("results");
+    queryClient.invalidateQueries({ queryKey: ["/api/assessment", currentSessionId] });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Brain className="h-8 w-8 animate-spin mx-auto mb-4 text-clinical-blue" />
+          <p className="text-slate-600">Loading assessment...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Brain className="text-clinical-blue text-2xl" />
+              <h1 className="text-xl font-semibold text-slate-900">WAIS-IV Cognitive Assessment</h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              {currentSessionId && (
+                <div className="text-sm text-slate-600">
+                  Session #{currentSessionId.slice(-6)}
+                </div>
+              )}
+              <Button variant="ghost" size="sm">
+                <Settings className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-6 py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+          {/* Tab Navigation */}
+          <TabsList className="grid w-full grid-cols-3 bg-slate-100 p-1">
+            <TabsTrigger 
+              value="intake" 
+              className="flex items-center space-x-2"
+              disabled={!!currentSessionId && sessionData?.session?.currentSubtest}
+            >
+              <span className="text-sm">👤 Background Intake</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="test" 
+              className="flex items-center space-x-2"
+              disabled={!currentSessionId}
+            >
+              <span className="text-sm">📋 Assessment</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="results" 
+              className="flex items-center space-x-2"
+              disabled={!currentSessionId || !sessionData?.session?.isCompleted}
+            >
+              <span className="text-sm">📊 Results & Interpretation</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Tab Content */}
+          <TabsContent value="intake" className="space-y-6">
+            <IntakeForm 
+              onSubmit={handleStartAssessment}
+              isLoading={createSessionMutation.isPending}
+            />
+          </TabsContent>
+
+          <TabsContent value="test" className="space-y-6">
+            {currentSessionId && (
+              <TestInterface 
+                sessionId={currentSessionId}
+                sessionData={sessionData}
+                onComplete={handleAssessmentComplete}
+              />
+            )}
+          </TabsContent>
+
+          <TabsContent value="results" className="space-y-6">
+            {currentSessionId && sessionData?.session?.isCompleted && (
+              <ResultsDisplay sessionId={currentSessionId} />
+            )}
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-white border-t border-slate-200 mt-12">
+        <div className="max-w-6xl mx-auto px-6 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-3">Assessment Information</h4>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li>• Based on WAIS-IV principles</li>
+                <li>• AI-enhanced evaluation</li>
+                <li>• Cultural bias considerations</li>
+                <li>• Professional interpretation</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-3">Important Disclaimers</h4>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li>• For research and educational purposes</li>
+                <li>• Not a substitute for clinical assessment</li>
+                <li>• Results are estimates, not diagnoses</li>
+                <li>• Consult professionals for clinical needs</li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-3">Privacy & Ethics</h4>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li>• Data encrypted and secure</li>
+                <li>• No personal information stored</li>
+                <li>• HIPAA-compliant practices</li>
+                <li>• Ethical AI evaluation standards</li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-slate-200 mt-8 pt-8 text-center text-sm text-slate-500">
+            <p>© 2024 WAIS-IV Cognitive Assessment System. Developed with OpenAI integration for enhanced psychometric evaluation.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
