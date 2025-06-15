@@ -251,7 +251,8 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
         <Card>
           <CardContent className="p-8 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-clinical-blue mx-auto mb-4"></div>
-            <p className="text-slate-600">Generating next question...</p>
+            <p className="text-slate-600 mb-2">AI is generating your personalized question...</p>
+            <p className="text-sm text-slate-500">This may take a few seconds as we create content tailored to your background</p>
           </CardContent>
         </Card>
       )}

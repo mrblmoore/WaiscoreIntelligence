@@ -23,6 +23,9 @@ export interface ScoringRequest {
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
   const { subtest, difficulty, participantInfo } = request;
 
+  console.log(`[DEBUG] OpenAI generateQuestion - subtest: ${subtest}, difficulty: ${difficulty}`);
+  console.log(`[DEBUG] Participant info:`, participantInfo);
+
   const systemPrompt = `You are a licensed clinical psychologist trained in administering WAIS-IV cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
 - Education: ${participantInfo.education}
@@ -61,6 +64,7 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
   }
 
   try {
+    console.log(`[DEBUG] Making OpenAI API call for question generation...`);
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
@@ -71,8 +75,12 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
       temperature: 0.7,
     });
 
-    return JSON.parse(response.choices[0].message.content || "{}");
-  } catch (error) {
+    console.log(`[DEBUG] OpenAI response received, parsing JSON...`);
+    const result = JSON.parse(response.choices[0].message.content || "{}");
+    console.log(`[DEBUG] Question generated:`, result);
+    return result;
+  } catch (error: any) {
+    console.error(`[ERROR] OpenAI question generation failed:`, error);
     throw new Error(`Failed to generate question: ${error.message}`);
   }
 }
