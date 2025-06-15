@@ -9,6 +9,8 @@ import {
   type Question,
   type InsertQuestion
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -24,90 +26,74 @@ export interface IStorage {
   updateQuestion(id: number, updates: Partial<Question>): Promise<Question | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private assessmentSessions: Map<string, AssessmentSession>;
-  private questions: Map<number, Question>;
-  private currentUserId: number;
-  private currentSessionId: number;
-  private currentQuestionId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.assessmentSessions = new Map();
-    this.questions = new Map();
-    this.currentUserId = 1;
-    this.currentSessionId = 1;
-    this.currentQuestionId = 1;
-  }
-
+// rewrite MemStorage to DatabaseStorage
+export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async createAssessmentSession(insertSession: InsertAssessmentSession): Promise<AssessmentSession> {
-    const id = this.currentSessionId++;
-    const session: AssessmentSession = {
-      id,
-      ...insertSession,
-      startedAt: new Date(),
-      completedAt: null,
-    };
-    this.assessmentSessions.set(insertSession.sessionId, session);
+    const [session] = await db
+      .insert(assessmentSessions)
+      .values(insertSession)
+      .returning();
     return session;
   }
 
   async getAssessmentSession(sessionId: string): Promise<AssessmentSession | undefined> {
-    return this.assessmentSessions.get(sessionId);
+    const [session] = await db
+      .select()
+      .from(assessmentSessions)
+      .where(eq(assessmentSessions.sessionId, sessionId));
+    return session || undefined;
   }
 
   async updateAssessmentSession(sessionId: string, updates: Partial<AssessmentSession>): Promise<AssessmentSession | undefined> {
-    const session = this.assessmentSessions.get(sessionId);
-    if (!session) return undefined;
-
-    const updatedSession = { ...session, ...updates };
-    this.assessmentSessions.set(sessionId, updatedSession);
-    return updatedSession;
+    const [session] = await db
+      .update(assessmentSessions)
+      .set(updates)
+      .where(eq(assessmentSessions.sessionId, sessionId))
+      .returning();
+    return session || undefined;
   }
 
   async createQuestion(insertQuestion: InsertQuestion): Promise<Question> {
-    const id = this.currentQuestionId++;
-    const question: Question = {
-      id,
-      ...insertQuestion,
-      createdAt: new Date(),
-    };
-    this.questions.set(id, question);
+    const [question] = await db
+      .insert(questions)
+      .values(insertQuestion)
+      .returning();
     return question;
   }
 
   async getQuestionsBySession(sessionId: string): Promise<Question[]> {
-    return Array.from(this.questions.values()).filter(
-      (question) => question.sessionId === sessionId,
-    );
+    return await db
+      .select()
+      .from(questions)
+      .where(eq(questions.sessionId, sessionId));
   }
 
   async updateQuestion(id: number, updates: Partial<Question>): Promise<Question | undefined> {
-    const question = this.questions.get(id);
-    if (!question) return undefined;
-
-    const updatedQuestion = { ...question, ...updates };
-    this.questions.set(id, updatedQuestion);
-    return updatedQuestion;
+    const [question] = await db
+      .update(questions)
+      .set(updates)
+      .where(eq(questions.id, id))
+      .returning();
+    return question || undefined;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

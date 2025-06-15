@@ -22,9 +22,9 @@ This is a full-stack web application that implements a WAIS-IV-style cognitive a
 - **In-memory storage** with database abstraction layer for easy migration
 
 ### Data Storage Solutions
-- Currently uses **in-memory storage** (MemStorage) for development
-- **Database abstraction layer** (IStorage interface) allows easy switching to PostgreSQL
-- **Drizzle ORM** configured for PostgreSQL with migration support
+- **PostgreSQL database** with persistent data storage
+- **Drizzle ORM** for type-safe database operations
+- **Database abstraction layer** (IStorage interface) ensures clean separation
 - Database schema includes:
   - User management
   - Assessment sessions with participant information
@@ -109,6 +109,7 @@ The system implements text-based adaptations of WAIS-IV subtests:
 - June 15, 2025: Initial WAIS-IV cognitive assessment system setup
 - June 15, 2025: OpenAI API integration successfully implemented with GPT-4o for question generation and scoring
 - June 15, 2025: Confirmed full system functionality - AI generates personalized questions in 3-4 seconds with proper bias-aware evaluation
+- June 15, 2025: PostgreSQL database integration completed - migrated from in-memory storage to persistent database storage
 
 ## User Preferences
 
