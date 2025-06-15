@@ -1,0 +1,93 @@
+Create a WAIS-IV-style IQ test system on Replit that:
+
+Uses OpenAI to generate and grade questions as close to WAIS-IV standards as possible.
+
+Accurately estimates IQ across the full spectrum (80–130+).
+
+Analyzes cognitive subdomains, not just total score.
+
+Integrates bias-aware evaluation based on user background, like education, culture, and upbringing.
+
+Uses natural language evaluation modeled after how a licensed clinical psychologist would assess and interpret.
+
+🧠 1. WAIS-IV Fidelity (Realism and Structure)
+The WAIS-IV has 10 core subtests and 5 supplemental ones, grouped into 4 domains:
+
+Domain	Subtests
+Verbal Comprehension	Vocabulary, Similarities, Information
+Perceptual Reasoning	Block Design, Matrix Reasoning, Visual Puzzles
+Working Memory	Arithmetic, Digit Span, Letter-Number Sequencing
+Processing Speed	Symbol Search, Coding, Cancellation
+
+🔧 Adapted for Text-Based Interface:
+Since we can't use visuals like Block Design or Symbol Search, we’ll:
+
+Replace Block Design with described spatial rotation
+
+Replace Coding/Symbol Search with timed logic sequences
+
+Preserve open-answer Vocabulary, Arithmetic, Analogies, etc.
+
+We can structure your test like this:
+
+Subtest Name	Format	Equivalent WAIS Function
+Word Definitions	Free-text	Vocabulary
+Similarities	Free-text	Similarities
+Arithmetic Problems	Numeric Answer	Arithmetic
+Digit Sequence Recall	Recall in reverse	Working Memory
+Logic Sequences	Written deduction	Matrix / Reasoning
+Pattern Completion	Series / analogy	Visual Puzzles / Matrix
+
+🤖 2. OpenAI as Licensed Psychologist
+You'll use system prompts that explicitly guide GPT into the role of a licensed, unbiased psychometric evaluator. Here's an example of a core system message:
+
+text
+Copy
+Edit
+You are a licensed clinical psychologist trained in administering and interpreting WAIS-IV cognitive assessments. Evaluate the following response for:
+- Accuracy
+- Cognitive strategy
+- Reasoning quality
+- Cultural/contextual appropriateness
+
+Score the answer on a scale appropriate to the WAIS-IV subdomain, and explain the reasoning clearly and professionally. Avoid inflation. Calibrate the response according to normative adult scoring.
+We can enhance this with conditional logic like:
+
+"If the user has low educational exposure, allow alternate but concrete answers"
+
+"If the answer is wrong but shows insight or effort, give partial credit with justification"
+
+🌐 3. Bias Mitigation (Personalized Norms)
+This part is non-trivial—the WAIS-IV scores based on strict age-normed data, but not background context. Since OpenAI can analyze intent and explanation, we can inject this into the evaluation step.
+
+When users start the test, we ask:
+
+Age
+
+Highest Education Completed
+
+Native Language
+
+Any learning or cognitive impairments they’re aware of
+
+Then we modify the scoring instruction accordingly:
+
+text
+Copy
+Edit
+The user is a 29-year-old adult with a high school diploma and grew up bilingual. Assess the answer for cognitive reasoning while adjusting expectations for verbal idiomatic mastery.
+This allows for scoring by ability, not just cultural conformity, similar to how real clinicians make interpretive notes in test reports.
+
+Final Output Per Test
+Each session would return:
+
+Raw Score per subtest
+
+Scaled IQ Estimate (80–140) with bell curve notes
+
+Time penalty adjustment
+
+Domain strengths/weaknesses
+
+Interpretation written in therapist tone
+
