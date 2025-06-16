@@ -77,6 +77,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeSpent: null,
       });
 
+      // Update session with current question index
+      const newQuestionIndex = currentSubtestQuestions.length;
+      await storage.updateAssessmentSession(sessionId, {
+        currentQuestionIndex: newQuestionIndex,
+      });
+
       res.json({ question, questionData });
     } catch (error: any) {
       console.error(`Failed to generate question:`, error);
@@ -118,18 +124,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         score: analysis.scaledScore,
       });
 
-      // Check if subtest is complete (typically 10-15 questions per subtest)
+      // Check if subtest is complete and update progress
       const questions = await storage.getQuestionsBySession(sessionId);
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
       const questionsPerSubtest = 12; // Configurable
 
       let nextSubtest = session.currentSubtest;
+      let newQuestionIndex = currentSubtestQuestions.length;
       let isCompleted = false;
 
       if (currentSubtestQuestions.length >= questionsPerSubtest) {
         const currentIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
         if (currentIndex < SUBTESTS.length - 1) {
           nextSubtest = SUBTESTS[currentIndex + 1].name;
+          newQuestionIndex = 0; // Reset question index for new subtest
         } else {
           isCompleted = true;
         }
@@ -137,6 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await storage.updateAssessmentSession(sessionId, {
         currentSubtest: nextSubtest,
+        currentQuestionIndex: newQuestionIndex,
         isCompleted,
         completedAt: isCompleted ? new Date() : null,
       });

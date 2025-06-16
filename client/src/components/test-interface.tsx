@@ -64,7 +64,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
         // Generate next question
         generateQuestionMutation.mutate();
       }
-      queryClient.invalidateQueries({ queryKey: ["/api/assessment", sessionId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/assessment/${sessionId}`] });
     },
     onError: (error: any) => {
       toast({
@@ -118,7 +118,15 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const session = sessionData.session;
   const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
   const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
-  const progress = ((currentSubtestIndex + 1) / SUBTESTS.length) * 100;
+  
+  // Calculate progress based on questions completed
+  const questionsPerSubtest = 12;
+  const totalQuestions = SUBTESTS.length * questionsPerSubtest;
+  const questionsCompleted = (currentSubtestIndex * questionsPerSubtest) + session.currentQuestionIndex;
+  const progress = (questionsCompleted / totalQuestions) * 100;
+  
+  // Current subtest progress
+  const subtestProgress = (session.currentQuestionIndex / questionsPerSubtest) * 100;
 
   return (
     <div className="space-y-6">
@@ -133,21 +141,36 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
               <div className="text-sm text-slate-600">
                 Domain: <Badge variant="secondary">{currentSubtest?.domain}</Badge>
               </div>
+              <div className="text-sm text-slate-600">
+                Question: <span className="font-medium text-slate-900">{session.currentQuestionIndex + 1}</span> of <span className="font-medium text-slate-900">{questionsPerSubtest}</span>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               {currentQuestion && startTime && (
                 <Timer startTime={startTime} timeLimit={currentSubtest?.timeLimit || 60} />
               )}
               <div className="text-sm">
-                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
                   <CheckCircle className="h-3 w-3 mr-1" />
-                  On Track
+                  {Math.round(progress)}% Complete
                 </Badge>
               </div>
             </div>
           </div>
           
-          <Progress value={progress} className="w-full mb-4" />
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs text-slate-500">
+              <span>Overall Progress</span>
+              <span>{questionsCompleted} of {totalQuestions} questions</span>
+            </div>
+            <Progress value={progress} className="w-full mb-2" />
+            
+            <div className="flex justify-between text-xs text-slate-500">
+              <span>Current Subtest: {currentSubtest?.name.replace('_', ' ')}</span>
+              <span>{session.currentQuestionIndex} of {questionsPerSubtest}</span>
+            </div>
+            <Progress value={subtestProgress} className="w-full h-2" />
+          </div>
           
           {/* Subtest Navigation */}
           <div className="flex flex-wrap gap-2">
