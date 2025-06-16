@@ -55,7 +55,43 @@ export const participantInfoSchema = z.object({
     other: z.boolean().default(false),
   }),
   otherConditions: z.string().optional(),
+  testLength: z.enum(["very_short", "short", "full", "clinical"]).default("full"),
 });
+
+export const TEST_CONFIGURATIONS = {
+  very_short: { 
+    name: "Very Short Screener", 
+    questions: 20, 
+    reliability: "Low (~±15 IQ pts)", 
+    useCase: "Quick triage",
+    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span"],
+    questionsPerSubtest: 5
+  },
+  short: { 
+    name: "Short-Form WAIS", 
+    questions: 50, 
+    reliability: "Moderate (~±7 IQ pts)", 
+    useCase: "Educational/career assessment",
+    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "symbol_search"],
+    questionsPerSubtest: 8
+  },
+  full: { 
+    name: "Full Test", 
+    questions: 100, 
+    reliability: "High (~±5 IQ pts)", 
+    useCase: "High-fidelity profiling",
+    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "pattern_completion", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    questionsPerSubtest: 10
+  },
+  clinical: { 
+    name: "Clinical Gold Standard", 
+    questions: 120, 
+    reliability: "Very high (±3 IQ pts)", 
+    useCase: "Legal, diagnostic, Mensa-level",
+    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "pattern_completion", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    questionsPerSubtest: 12
+  }
+} as const;
 
 export const insertAssessmentSessionSchema = createInsertSchema(assessmentSessions).omit({
   id: true,
@@ -88,6 +124,10 @@ export const SUBTESTS = [
   { name: "digit_span", domain: "Working Memory", timeLimit: 120 },
   { name: "logic_sequences", domain: "Perceptual Reasoning", timeLimit: 90 },
   { name: "pattern_completion", domain: "Perceptual Reasoning", timeLimit: 90 },
+  { name: "symbol_search", domain: "Processing Speed", timeLimit: 15 },
+  { name: "coding", domain: "Processing Speed", timeLimit: 12 },
+  { name: "visual_puzzles", domain: "Perceptual Reasoning", timeLimit: 45 },
+  { name: "matrix_reasoning", domain: "Perceptual Reasoning", timeLimit: 60 },
 ] as const;
 
 export type SubtestName = typeof SUBTESTS[number]["name"];

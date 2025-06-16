@@ -82,11 +82,14 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
 export async function scoreResponse(request: ScoringRequest): Promise<any> {
   const { subtest, question, response, participantInfo, timeSpent } = request;
 
-  const systemPrompt = `You are a licensed clinical psychologist trained in administering and interpreting WAIS-IV cognitive assessments. Evaluate the following response for:
-- Accuracy
-- Cognitive strategy  
-- Reasoning quality
-- Cultural/contextual appropriateness
+  const systemPrompt = `You are a licensed clinical psychologist trained in administering and interpreting WAIS-IV cognitive assessments. Evaluate the following response using the enhanced 5-point scoring system:
+
+ENHANCED SCORING CRITERIA (0-4 scale):
+- Score 0: Incorrect, illogical, or blank response
+- Score 1: Vague, partial, or misdirected logic with minimal understanding
+- Score 2: Mostly correct with minor reasoning flaws or incomplete explanation
+- Score 3: Fully correct, clear, and fluent demonstration of understanding
+- Score 4: Exceptional insight or elegant expression showing superior cognitive ability
 
 Consider the participant's background:
 - Age: ${participantInfo.age}
@@ -95,12 +98,9 @@ Consider the participant's background:
 - Cultural Background: ${participantInfo.culturalBackground || 'Not specified'}
 - Learning considerations: ${JSON.stringify(participantInfo.conditions)}
 
-Score the answer on a scale appropriate to the WAIS-IV subdomain, and explain the reasoning clearly and professionally. Avoid inflation. Calibrate the response according to normative adult scoring.
+Use the full 0-4 range to capture nuanced performance differences. Consider cultural context and educational background when scoring. Provide appropriate credit for responses that show reasoning relative to background.
 
-If the user has low educational exposure, allow alternate but concrete answers.
-If the answer is wrong but shows insight or effort, give partial credit with justification.
-
-Return response in JSON format with: rawScore (0-19), scaledScore (1-19), percentile, analysis, strengths, weaknesses, and culturalConsiderations.`;
+Return response in JSON format with: rawScore (0-4), scaledScore (1-19), percentile, analysis, strengths, weaknesses, culturalConsiderations, and confidenceLevel.`;
 
   const userPrompt = `
 Question: ${JSON.stringify(question)}

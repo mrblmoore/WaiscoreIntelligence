@@ -32,6 +32,7 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
         other: false,
       },
       otherConditions: "",
+      testLength: "full",
     },
   });
 
