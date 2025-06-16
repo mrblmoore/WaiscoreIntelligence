@@ -387,6 +387,17 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
             </Button>
             <p className="text-sm text-slate-500 mt-2">Detailed clinical report in HTML format</p>
           </div>
+          
+          {/* Question Review Button */}
+          <div className="mt-6 pt-6 border-t border-slate-200">
+            <Button
+              onClick={() => window.open(`/questions/${sessionId}`, '_blank')}
+              variant="outline"
+              className="w-full"
+            >
+              Review Individual Questions & Answers
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

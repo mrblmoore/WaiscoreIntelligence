@@ -1,0 +1,96 @@
+few things, I noticed I selected the short test and it gave over 80 questions, so let's make sure the test we reflect is giving the accurate amount of numbers
+
+also the symbol test questions need to be reworked they were giving questions like this "Quickly identify the series of numbers that matches this target: '739'. Options: A) 937 B) 397 C) 793 D) 379", but consider the following approach:
+Symbol Search (WAIS-IV)
+You’re shown two target symbols, then asked:
+
+“Do either of these appear in this row of symbols?”
+
+You're scored on speed and visual scanning accuracy, not logic or memorization.
+
+2. Coding (WAIS-IV)
+Given a key (e.g., A = ●, B = ▲, etc.), and asked to fill in or match symbols for a series of characters.
+
+Both emphasize:
+
+Visual scanning
+
+Speed under pressure
+
+Attention to detail
+
+Low working memory load
+
+🧨 What's Off About the “739” Example You Gave
+Element	Issue
+"Quickly identify..."	✅ Time pressure implied — good
+"Series of numbers..."	❌ Too logic-based — tests pattern recognition, not scanning
+Options like 937 / 397 / 793	❌ All permutations — becomes a digit reordering test
+Not visual or symbolic	❌ Too alphanumeric — not measuring visual scanning
+
+This is more of a short-term working memory + sequencing test, which belongs in Digit Span or Number Ordering, not Symbol Search.
+
+✅ Better Symbol Search Example (Text-Based)
+Here’s how you can simulate Symbol Search in a written format that retains its core cognitive demand:
+
+Prompt:
+
+Target symbols: ★ ◊
+Symbol row: ○ ● ◊ △ □
+Do either target symbols appear?
+Answer: Yes
+
+Scoring:
+
+✅ Correct and answered within 10–15 seconds → full credit
+
+✅ Correct but slow → partial credit
+
+❌ Incorrect → no credit
+
+This:
+
+Tests scanning speed
+
+Uses visual-symbol recognition
+
+Is fair even in a text-only interface
+
+🛠 Optional: Improve Symbol-Coding Questions Too
+You can simulate Coding like this:
+
+Key:
+A = 1, B = 2, C = 3, D = 4
+What number matches “CAD”?
+Answer: 3 – 1 – 4
+
+This preserves:
+
+Symbol-digit associations
+
+Working memory
+
+Quick recall
+
+✅ Final Recommendation
+Task Type	Should Be Like…	Should Avoid…
+Symbol Search	“Which symbol(s) match the target?”	Pattern recognition, digit permutation
+Coding	“Use this key to convert symbols quickly”	Abstract logic or mental math
+Digit Span	“Repeat 839472 backwards” (audio)	Multiple-choice format
+
+🔄 Revised Version of Your Example (Converted Properly):
+Prompt:
+
+Target Numbers: 7 – 3 – 9
+Options:
+A) 628739
+B) 739425
+C) 349712
+D) 793812
+Which contains the target sequence?
+
+✅ This becomes a visual scan for a pattern, much closer to WAIS Symbol Search logic
+
+
+
+Also I'd just for the sake of knowing what is working, I'd like an additional page to be available after the test is done to see which questions were right or wrong, how they were graded and why

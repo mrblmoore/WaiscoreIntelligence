@@ -87,10 +87,47 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
       userPrompt = `Generate a pattern completion problem using text, numbers, or letter sequences that tests perceptual reasoning.`;
       break;
     case "symbol_search":
-      userPrompt = `Generate a rapid symbol/pattern matching task. Present a target pattern and ask user to find matching elements quickly. Time limit: 15 seconds.`;
+      userPrompt = `Generate a WAIS-IV style Symbol Search task for visual scanning speed assessment:
+
+TASK FORMAT:
+1. Show 2 target symbols (use Unicode symbols like: ★ ◊ ● △ □ ○ ▲ ◆ ☆ ♦ ♠ ♣ ♥ ⬢ ⬡ ◯ ◐)
+2. Present a row of 5-7 search symbols containing the targets mixed with distractors
+3. Ask: "Do either target symbols appear in this row of symbols?"
+4. Answer should be Yes/No
+
+EXAMPLE:
+Target symbols: ★ ◊
+Symbol row: ○ ● ◊ △ □
+Question: "Do either target symbols (★ ◊) appear in this symbol row: ○ ● ◊ △ □?"
+Expected Answer: "Yes" (because ◊ appears)
+
+This tests:
+- Visual scanning speed (15-second time limit)
+- Attention to detail
+- Pattern recognition without working memory load
+
+Avoid: Number sequences, digit reordering, mathematical logic - focus purely on visual symbol matching.`;
       break;
     case "coding":
-      userPrompt = `Generate a coding substitution task where numbers correspond to symbols or letters. Present a key and ask user to decode a sequence. Time limit: 12 seconds.`;
+      userPrompt = `Generate a WAIS-IV style Coding task for processing speed assessment:
+
+TASK FORMAT:
+1. Present a coding key (e.g., A=1, B=2, C=3, D=4, E=5)
+2. Give a sequence of letters to convert using the key
+3. Ask for the corresponding number sequence
+4. Time limit: 12 seconds
+
+EXAMPLE:
+Coding Key: A=1, B=2, C=3, D=4, E=5
+Convert: "CAD"
+Expected Answer: "3-1-4" or "314"
+
+This tests:
+- Symbol-digit association speed
+- Working memory for key retention
+- Processing speed under time pressure
+
+Keep sequences 3-4 characters long for appropriate difficulty level ${difficulty}/10.`;
       break;
     case "visual_puzzles":
       userPrompt = `Generate a spatial assembly problem using text descriptions. Describe shapes that need to be mentally combined to form a target figure.`;

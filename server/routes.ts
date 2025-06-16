@@ -213,6 +213,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get question details for review
+  app.get("/api/assessment/:sessionId/questions", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      const questions = await storage.getQuestionsBySession(sessionId);
+      
+      // Format questions for review
+      const reviewData = questions.map(q => {
+        const questionData = q.questionData as any || {};
+        const aiAnalysis = q.aiAnalysis as any || {};
+        
+        return {
+          id: q.id,
+          subtest: q.subtest,
+          question: questionData.question || 'Question not available',
+          userResponse: q.userResponse || 'No response',
+          expectedAnswer: questionData.expectedAnswer || 'Not specified',
+          score: aiAnalysis.rawScore || 0,
+          scaledScore: aiAnalysis.scaledScore || 0,
+          analysis: aiAnalysis.analysis || 'No analysis available',
+          strengths: aiAnalysis.strengths || [],
+          weaknesses: aiAnalysis.weaknesses || [],
+          timeSpent: q.timeSpent || 0,
+          timeLimit: questionData.timeLimit || 0,
+          isCorrect: (aiAnalysis.rawScore || 0) >= 2
+        };
+      });
+
+      res.json({ questions: reviewData, totalQuestions: reviewData.length });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Get results
   app.get("/api/assessment/:sessionId/results", async (req, res) => {
     try {
