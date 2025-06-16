@@ -24,8 +24,19 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const [currentQuestion, setCurrentQuestion] = useState<any>(null);
   const [userResponse, setUserResponse] = useState("");
   const [startTime, setStartTime] = useState<Date | null>(null);
+  const [actualQuestionStart, setActualQuestionStart] = useState<Date | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Audio functionality for memory tests
+  const speakQuestion = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.8; // Slightly slower for memory tests
+      utterance.pitch = 1.0;
+      speechSynthesis.speak(utterance);
+    }
+  };
 
   // Get next question
   const generateQuestionMutation = useMutation({
@@ -37,6 +48,8 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       setCurrentQuestion(data.question);
       setUserResponse("");
       setStartTime(new Date());
+      // Set actual question start time for more accurate timing
+      setTimeout(() => setActualQuestionStart(new Date()), 100);
     },
     onError: (error: any) => {
       toast({
@@ -92,11 +105,16 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       return;
     }
 
-    const timeSpent = startTime ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000) : 0;
+    // Use more accurate timing that accounts for processing delays
+    const timeSpent = actualQuestionStart 
+      ? Math.floor((new Date().getTime() - actualQuestionStart.getTime()) / 1000)
+      : startTime 
+      ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+      : 0;
     
     submitAnswerMutation.mutate({
       questionId: currentQuestion.id,
-      response: userResponse,
+      response: userResponse.trim(), // Remove extra spaces for better validation
       timeSpent,
     });
   };
@@ -231,13 +249,19 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
                 <AlertDescription className="flex items-center">
                   <span className="text-amber-800">
                     <strong>Audio Question:</strong> This is an auditory memory test. Listen carefully and do not read the question text.
+                    <button 
+                      className="ml-4 px-3 py-1 bg-amber-600 text-white rounded text-sm hover:bg-amber-700"
+                      onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
+                    >
+                      🔊 Play Audio
+                    </button>
                   </span>
                 </AlertDescription>
               </Alert>
             )}
 
             <div className="mb-8">
-              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-sm select-none pointer-events-none" : ""}`}>
+              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-md opacity-30 select-none pointer-events-none" : ""}`}>
                 {currentQuestion.questionData?.question}
               </div>
               {currentQuestion.questionData?.hint && (
