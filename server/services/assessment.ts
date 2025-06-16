@@ -26,7 +26,8 @@ export class AssessmentService {
     subtest: SubtestName,
     questionIndex: number,
     participantInfo: ParticipantInfo,
-    previousResponses: any[] = []
+    previousResponses: any[] = [],
+    previousQuestions: any[] = []
   ): Promise<any> {
     const difficulty = this.calculateDifficultyLevel(subtest, questionIndex, 
       previousResponses.map(r => r.scaledScore || 10));
@@ -246,19 +247,64 @@ export class AssessmentService {
     const suggestions = [];
     
     if ((subtestScores.arithmetic?.scaledScore || 10) < 10) {
-      suggestions.push("Working Memory: Practice mental math, dual n-back exercises, and chunking strategies");
+      suggestions.push({
+        domain: "Working Memory",
+        activities: [
+          "Practice mental math daily (start with 2-digit addition/subtraction)",
+          "Use dual n-back training apps (Brain Workshop, Cogmed)",
+          "Practice chunking: break large numbers into smaller groups",
+          "Play memory card games and sequence recall exercises",
+          "Practice holding multiple pieces of information while solving problems"
+        ]
+      });
     }
     if ((subtestScores.vocabulary?.scaledScore || 10) < 10) {
-      suggestions.push("Vocabulary: Read advanced texts, learn new words daily, practice verbal expression");
+      suggestions.push({
+        domain: "Verbal Comprehension",
+        activities: [
+          "Read advanced literature and non-fiction daily (30+ mins)",
+          "Learn 5 new vocabulary words daily using spaced repetition",
+          "Practice explaining complex concepts in simple terms",
+          "Join discussion groups or debate clubs",
+          "Write summaries of articles or books you read"
+        ]
+      });
     }
     if ((subtestScores.logic_sequences?.scaledScore || 10) < 10) {
-      suggestions.push("Abstract Reasoning: Practice logic puzzles, Sudoku, and pattern recognition games");
+      suggestions.push({
+        domain: "Abstract Reasoning",
+        activities: [
+          "Solve logic puzzles and riddles daily (15-20 mins)",
+          "Practice Sudoku, starting with easy and progressing to hard",
+          "Play pattern recognition games (Set card game, Raven's Matrices)",
+          "Learn programming or mathematical proofs",
+          "Practice analogical reasoning exercises"
+        ]
+      });
     }
     if ((subtestScores.symbol_search?.scaledScore || 10) < 10) {
-      suggestions.push("Processing Speed: Practice timed matching games, speed typing, and attention training");
+      suggestions.push({
+        domain: "Processing Speed",
+        activities: [
+          "Practice speed typing (aim for 60+ WPM with accuracy)",
+          "Play timed matching games and visual search tasks",
+          "Use attention training apps (Focus, Lumosity)",
+          "Practice rapid naming exercises (colors, objects, numbers)",
+          "Do timed crossword puzzles and word searches"
+        ]
+      });
     }
     
-    return suggestions.length > 0 ? suggestions : ["Continue challenging yourself across diverse cognitive domains"];
+    return suggestions.length > 0 ? suggestions : [{
+      domain: "General Cognitive Fitness",
+      activities: [
+        "Continue challenging yourself across diverse cognitive domains",
+        "Maintain regular physical exercise (improves cognitive function)",
+        "Practice mindfulness meditation (enhances attention)",
+        "Learn new skills or hobbies that challenge different abilities",
+        "Engage in complex social interactions and discussions"
+      ]
+    }];
   }
 
   static async generateFinalReport(assessmentData: any): Promise<any> {

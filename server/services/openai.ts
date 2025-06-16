@@ -21,21 +21,26 @@ export interface ScoringRequest {
 }
 
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
-  const { subtest, difficulty, participantInfo } = request;
+  const { subtest, difficulty, participantInfo, previousResponses } = request;
 
+  const previousQuestions = previousResponses?.map(r => r.question).join('; ') || 'None';
+  
   const systemPrompt = `You are a licensed clinical psychologist trained in administering WAIS-IV cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
 - Education: ${participantInfo.education}
 - Native Language(s): ${participantInfo.nativeLanguages}
 - Cultural Background: ${participantInfo.culturalBackground || 'Not specified'}
 
+IMPORTANT: Do NOT repeat or closely resemble these previously asked questions: ${previousQuestions}
+
 The question should be:
 1. Clinically appropriate for WAIS-IV standards
 2. Culturally sensitive and bias-aware
 3. Difficulty level: ${difficulty}/10
 4. Text-based (no visual elements)
+5. Unique and distinct from previous questions
 
-Return response in JSON format with: question, expectedAnswer, scoringCriteria, and timeLimit.`;
+Return response in JSON format with: question, expectedAnswer, scoringCriteria, timeLimit, and isAudioOnly (boolean).`;
 
   let userPrompt = "";
 
@@ -50,7 +55,7 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
       userPrompt = `Generate an arithmetic word problem that requires mental calculation without paper/calculator. Make it contextually appropriate.`;
       break;
     case "digit_span":
-      userPrompt = `Generate a digit span sequence for backwards recall. Length should match difficulty level (${Math.max(3, Math.min(8, difficulty))} digits).`;
+      userPrompt = `Generate a digit span sequence for backwards recall. Length should match difficulty level (${Math.max(3, Math.min(8, difficulty))} digits). This should be audio-only - set isAudioOnly to true. Provide clear audio instructions.`;
       break;
     case "logic_sequences":
       userPrompt = `Generate a logical reasoning sequence or pattern completion problem using text/numbers only.`;

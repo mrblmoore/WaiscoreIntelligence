@@ -277,16 +277,23 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
             <div>
               <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
                 <Star className="text-orange-600 mr-2" />
-                Cognitive Development Suggestions
+                Cognitive Development Training Plan
               </h4>
-              <ul className="space-y-2 text-slate-700">
-                {improvements.map((suggestion: string, index: number) => (
-                  <li key={index} className="flex items-start">
-                    <Lightbulb className="text-orange-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
-                    <span>{suggestion}</span>
-                  </li>
+              <div className="space-y-4">
+                {improvements.map((suggestion: any, index: number) => (
+                  <div key={index} className="border border-orange-200 rounded-lg p-4 bg-orange-50">
+                    <h5 className="font-medium text-orange-900 mb-2">{suggestion.domain}</h5>
+                    <ul className="space-y-1 text-slate-700">
+                      {suggestion.activities.map((activity: string, actIndex: number) => (
+                        <li key={actIndex} className="flex items-start text-sm">
+                          <Lightbulb className="text-orange-600 mr-2 mt-0.5 h-3 w-3 flex-shrink-0" />
+                          <span>{activity}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 
