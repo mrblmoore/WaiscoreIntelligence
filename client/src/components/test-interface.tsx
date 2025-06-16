@@ -298,6 +298,14 @@ function getSubtestInstructions(subtest: string): string {
       return "Define the meaning of the given word as clearly and completely as possible.";
     case "similarities":
       return "Explain how these two things are similar or alike.";
+    case "symbol_search":
+      return "Find the matching symbol or pattern as quickly as possible. Speed is important.";
+    case "coding":
+      return "Use the provided key to decode the sequence as quickly as possible.";
+    case "visual_puzzles":
+      return "Determine which pieces fit together to form the target shape.";
+    case "matrix_reasoning":
+      return "Select the option that best completes the pattern matrix.";
     case "arithmetic":
       return "Solve the following problem without using pencil, paper, or calculator.";
     case "digit_span":

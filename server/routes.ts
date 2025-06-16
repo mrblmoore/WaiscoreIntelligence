@@ -129,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
       
       // Get test configuration from participant info
-      const testConfig = session.participantInfo.testLength || 'full';
+      const testConfig = (session.participantInfo as any)?.testLength || 'full';
       const { TEST_CONFIGURATIONS } = await import('@shared/schema');
       const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS];
       const questionsPerSubtest = config.questionsPerSubtest;
@@ -182,7 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subtestScores: Record<string, any> = {};
       for (const subtest of SUBTESTS) {
         const subtestQuestions = questions.filter(q => q.subtest === subtest.name);
-        const scores = subtestQuestions.map(q => q.aiAnalysis?.scaledScore || 10).filter(Boolean);
+        const scores = subtestQuestions.map(q => (q.aiAnalysis as any)?.scaledScore || 10).filter(Boolean);
         
         if (scores.length > 0) {
           const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
