@@ -38,9 +38,30 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.7; // Slower for better memory encoding
-      utterance.pitch = 1.0;
-      utterance.volume = 0.9;
+      
+      // Enhanced settings for memory tests - especially Letter-Number Sequencing
+      if (session.currentSubtest === "letter_number_sequencing") {
+        utterance.rate = 0.6; // Even slower for complex dual-task instructions
+        utterance.pitch = 1.1; // Slightly higher pitch for clarity
+        utterance.volume = 1.0; // Maximum volume
+        
+        // Try to use a higher quality voice if available
+        const voices = speechSynthesis.getVoices();
+        const englishVoices = voices.filter(voice => voice.lang.startsWith('en'));
+        if (englishVoices.length > 0) {
+          // Prefer neural/premium voices if available
+          const premiumVoice = englishVoices.find(voice => 
+            voice.name.includes('Neural') || 
+            voice.name.includes('Premium') || 
+            voice.name.includes('Enhanced')
+          );
+          utterance.voice = premiumVoice || englishVoices[0];
+        }
+      } else {
+        utterance.rate = 0.7; // Standard rate for other memory tests
+        utterance.pitch = 1.0;
+        utterance.volume = 0.9;
+      }
       
       utterance.onstart = () => {
         setIsPlaying(true);
@@ -300,31 +321,54 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
           <CardContent className="p-8">
             {/* Audio-Only Notice for Memory Tests */}
             {(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") && (
-              <Alert className="bg-amber-50 border-amber-200 mb-6">
-                <AlertDescription className="flex items-center justify-between">
-                  <span className="text-amber-800">
-                    <strong>Audio Question:</strong> This is an auditory memory test. Listen carefully and do not read the question text.
-                  </span>
-                  <div className="flex items-center space-x-2">
-                    <button 
-                      className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
-                        isPlaying 
-                          ? 'bg-red-600 text-white hover:bg-red-700' 
-                          : 'bg-amber-600 text-white hover:bg-amber-700'
-                      }`}
-                      onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
-                      disabled={isPlaying}
-                    >
-                      {isPlaying ? 'Playing...' : hasPlayedAudio ? 'Replay Audio' : 'Play Audio'}
-                    </button>
-                    {hasPlayedAudio && (
-                      <span className="text-xs text-amber-700 bg-amber-100 px-2 py-1 rounded">
-                        Audio played
-                      </span>
-                    )}
-                  </div>
-                </AlertDescription>
-              </Alert>
+              <div className="space-y-4 mb-6">
+                <Alert className="bg-amber-50 border-amber-200">
+                  <AlertDescription className="flex items-center justify-between">
+                    <span className="text-amber-800">
+                      <strong>Audio Question:</strong> This is an auditory memory test. Listen carefully and do not read the question text.
+                    </span>
+                    <div className="flex items-center space-x-2">
+                      <button 
+                        className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                          isPlaying 
+                            ? 'bg-red-600 text-white hover:bg-red-700' 
+                            : 'bg-amber-600 text-white hover:bg-amber-700'
+                        }`}
+                        onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
+                        disabled={isPlaying}
+                      >
+                        {isPlaying ? 'Playing...' : hasPlayedAudio ? 'Replay Audio' : 'Play Audio'}
+                      </button>
+                      {hasPlayedAudio && (
+                        <span className="text-xs text-amber-700 bg-amber-100 px-2 py-1 rounded">
+                          Audio played
+                        </span>
+                      )}
+                    </div>
+                  </AlertDescription>
+                </Alert>
+                
+                {session.currentSubtest === "letter_number_sequencing" && (
+                  <Alert className="bg-blue-50 border-blue-200">
+                    <AlertDescription>
+                      <div className="space-y-2">
+                        <div className="text-blue-900 font-semibold text-sm">Letter-Number Sequencing Task:</div>
+                        <div className="text-blue-800 text-sm space-y-1">
+                          <div><strong>Step 1:</strong> Listen to the sequence of letters and numbers</div>
+                          <div><strong>Step 2:</strong> Repeat them back in this order:</div>
+                          <div className="ml-4 space-y-1">
+                            <div>• <strong>Numbers first</strong> (in numerical order: 1, 2, 3...)</div>
+                            <div>• <strong>Then letters</strong> (in alphabetical order: A, B, C...)</div>
+                          </div>
+                          <div className="bg-blue-100 p-2 rounded text-xs">
+                            <strong>Example:</strong> If you hear "B-3-A-1" → Answer "1-3-A-B"
+                          </div>
+                        </div>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
             )}
 
             <div className="mb-8">
@@ -412,6 +456,8 @@ function getSubtestInstructions(subtest: string): string {
       return "Solve the following problem without using pencil, paper, or calculator.";
     case "digit_span":
       return "Repeat the following number sequence in reverse order.";
+    case "letter_number_sequencing":
+      return "Listen to the sequence of letters and numbers. Repeat them back with NUMBERS FIRST (in numerical order), then LETTERS (in alphabetical order). Example: If you hear 'B-3-A-1', answer '1-3-A-B'.";
     case "logic_sequences":
       return "Complete the logical sequence or pattern.";
     case "pattern_completion":

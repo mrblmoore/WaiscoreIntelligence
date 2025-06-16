@@ -75,7 +75,24 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
       userPrompt = `Generate a comprehension question that tests social judgment, ethics, and real-world application. Ask about social conventions, moral reasoning, or practical problem-solving. Examples: "Why are laws important?" or "What should you do if you see someone drop their wallet?"`;
       break;
     case "letter_number_sequencing":
-      userPrompt = `Generate a letter-number sequencing task. Present a mixed sequence of letters and numbers that must be repeated back in alphabetical/numerical order. Length should be ${Math.max(4, Math.min(8, difficulty))} items. Example: "C-7-A-4" should be answered as "4-7-A-C". This should be audio-only - set isAudioOnly to true.`;
+      userPrompt = `Generate a letter-number sequencing task with VERY CLEAR audio instructions. 
+
+TASK FORMAT:
+1. Begin with explicit instructions: "I will say a sequence of letters and numbers. Listen carefully. You must repeat them back with numbers first in order, then letters in alphabetical order."
+2. Give a clear example: "For example, if I say B-3-A-1, you would answer: 1-3-A-B"
+3. Then say: "Are you ready? Here is your sequence:"
+4. Present the mixed sequence clearly with pauses: "C... 7... A... 4"
+5. End with: "Now repeat them back: numbers first in order, then letters in alphabetical order"
+
+Requirements:
+- Length should be ${Math.max(4, Math.min(8, difficulty))} items
+- Mix letters and numbers evenly
+- Use clear, slow pronunciation
+- Include pauses between items
+- Set isAudioOnly to true
+- Expected answer format: "4-7-A-C" (numbers first in numerical order, then letters in alphabetical order)
+
+This tests dual-task working memory - holding both sequences while mentally reorganizing them.`;
       break;
     case "figure_weights":
       userPrompt = `Generate a figure weights problem using symbolic balance scales. Present equations with symbols representing weights, then ask a balance question. Use simple symbols like ⚫, ▲, □, ◆. Example: "If ⚫ = 3 and ▲ = 2, and ⚫ + ▲ = □, how many ⚫ do you need to balance 2 □?"`;
