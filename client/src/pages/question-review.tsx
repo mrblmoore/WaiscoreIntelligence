@@ -11,9 +11,11 @@ export default function QuestionReview() {
   const sessionId = params?.sessionId;
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["/api/assessment", sessionId, "questions"],
+    queryKey: [`/api/assessment/${sessionId}/questions`],
     enabled: !!sessionId,
   });
+
+  console.log('Question review data:', data, 'Error:', error);
 
   if (isLoading) {
     return (
@@ -33,7 +35,12 @@ export default function QuestionReview() {
           <CardContent className="p-6 text-center">
             <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Unable to Load Questions</h2>
-            <p className="text-slate-600 mb-4">There was an error loading the question review.</p>
+            <p className="text-slate-600 mb-4">
+              Error: {error ? JSON.stringify(error) : 'No data received'}
+            </p>
+            <p className="text-xs text-slate-500 mb-4">
+              SessionId: {sessionId || 'Missing'}, Data: {data ? 'Received' : 'None'}
+            </p>
             <Button onClick={() => window.close()} variant="outline">
               Close Window
             </Button>
