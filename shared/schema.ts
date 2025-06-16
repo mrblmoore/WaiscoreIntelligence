@@ -55,7 +55,7 @@ export const participantInfoSchema = z.object({
     other: z.boolean().default(false),
   }),
   otherConditions: z.string().optional(),
-  testLength: z.enum(["very_short", "short", "full", "clinical"]).default("full"),
+  testLength: z.enum(["very_short", "short", "extended", "full", "clinical"]).default("full"),
 });
 
 export const TEST_CONFIGURATIONS = {
@@ -73,6 +73,14 @@ export const TEST_CONFIGURATIONS = {
     reliability: "Moderate (~±7 IQ pts)", 
     useCase: "Educational/career assessment",
     subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "symbol_search"],
+    questionsPerSubtest: 6
+  },
+  extended: { 
+    name: "Extended Assessment", 
+    questions: 78, 
+    reliability: "Good (~±6 IQ pts)", 
+    useCase: "Comprehensive profiling",
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
     questionsPerSubtest: 6
   },
   full: { 
