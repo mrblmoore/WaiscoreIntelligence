@@ -30,20 +30,15 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   // Get next question
   const generateQuestionMutation = useMutation({
     mutationFn: async () => {
-      console.log('[DEBUG] Making API request for next question...');
       const response = await apiRequest("POST", `/api/assessment/${sessionId}/next-question`);
-      const data = await response.json();
-      console.log('[DEBUG] Received response:', data);
-      return data;
+      return response.json();
     },
     onSuccess: (data) => {
-      console.log('[DEBUG] onSuccess called with:', data);
       setCurrentQuestion(data.question);
       setUserResponse("");
       setStartTime(new Date());
     },
     onError: (error: any) => {
-      console.error('[DEBUG] onError called with:', error);
       toast({
         title: "Error",
         description: error.message,
@@ -82,10 +77,10 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
 
   // Load first question
   useEffect(() => {
-    if (!currentQuestion && sessionData?.session && !sessionData.session.isCompleted) {
+    if (!currentQuestion && sessionData?.session && !sessionData.session.isCompleted && !generateQuestionMutation.isPending) {
       generateQuestionMutation.mutate();
     }
-  }, [sessionData]);
+  }, [sessionData, currentQuestion]);
 
   const handleSubmitAnswer = () => {
     if (!currentQuestion || !userResponse.trim()) {

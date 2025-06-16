@@ -19,7 +19,7 @@ export default function Assessment() {
 
   // Fetch session data if sessionId exists
   const { data: sessionData, isLoading } = useQuery({
-    queryKey: ["/api/assessment", currentSessionId],
+    queryKey: [`/api/assessment/${currentSessionId}`],
     enabled: !!currentSessionId,
   });
 
@@ -63,7 +63,7 @@ export default function Assessment() {
 
   const handleAssessmentComplete = () => {
     setActiveTab("results");
-    queryClient.invalidateQueries({ queryKey: ["/api/assessment", currentSessionId] });
+    queryClient.invalidateQueries({ queryKey: [`/api/assessment/${currentSessionId}`] });
   };
 
   if (isLoading) {
