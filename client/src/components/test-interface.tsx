@@ -141,7 +141,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
     },
   });
 
-  // Load first question with better error handling
+  // Load first question with better error handling and auto-play audio for memory tests
   useEffect(() => {
     if (!currentQuestion && sessionData?.session && !sessionData.session.isCompleted && !generateQuestionMutation.isPending) {
       // Add delay to prevent rapid refetching during page refresh
@@ -151,6 +151,32 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       return () => clearTimeout(timer);
     }
   }, [sessionData, currentQuestion]);
+
+  // Auto-play audio for memory tests when question loads
+  useEffect(() => {
+    if (currentQuestion && (session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing")) {
+      // Reset audio state for new question
+      setHasPlayedAudio(false);
+      setIsPlaying(false);
+      
+      // Auto-play after brief delay to let user read instructions
+      const timer = setTimeout(() => {
+        setStartTime(new Date());
+        setTimeout(() => {
+          setActualQuestionStart(new Date());
+          speakQuestion(currentQuestion.questionData?.question || "");
+        }, 500);
+      }, 1500); // 1.5 second delay for Letter-Number Sequencing instructions
+      
+      return () => clearTimeout(timer);
+    } else if (currentQuestion && !startTime) {
+      // For non-audio questions, just start timing
+      setStartTime(new Date());
+      setTimeout(() => {
+        setActualQuestionStart(new Date());
+      }, 500);
+    }
+  }, [currentQuestion, session.currentSubtest]);
 
   // Prevent page refresh during assessment
   useEffect(() => {
