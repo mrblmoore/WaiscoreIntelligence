@@ -61,19 +61,19 @@ export const participantInfoSchema = z.object({
 export const TEST_CONFIGURATIONS = {
   very_short: { 
     name: "Very Short Screener", 
-    questions: 20, 
+    questions: 25, 
     reliability: "Low (~±15 IQ pts)", 
     useCase: "Quick triage",
-    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span"],
+    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences"],
     questionsPerSubtest: 5
   },
   short: { 
     name: "Short-Form WAIS", 
-    questions: 50, 
+    questions: 52, 
     reliability: "Moderate (~±7 IQ pts)", 
     useCase: "Educational/career assessment",
-    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "symbol_search"],
-    questionsPerSubtest: 8
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "symbol_search"],
+    questionsPerSubtest: 6
   },
   full: { 
     name: "Full Test", 

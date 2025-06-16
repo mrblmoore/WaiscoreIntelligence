@@ -108,6 +108,18 @@ export default function Assessment() {
     setActiveTab("intake");
   };
 
+  // Restart assessment - go back to intake
+  const handleRestart = () => {
+    if (window.confirm('Are you sure you want to restart? This will clear your current progress.')) {
+      cleanupSession();
+      queryClient.clear(); // Clear all cached data
+      toast({
+        title: "Assessment Reset",
+        description: "You can now start a new assessment.",
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -134,6 +146,17 @@ export default function Assessment() {
                 <div className="text-sm text-slate-600">
                   Session #{currentSessionId.slice(-6)}
                 </div>
+              )}
+              {currentSessionId && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRestart}
+                  className="flex items-center space-x-2 hover:bg-red-50 hover:border-red-300"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  <span>Restart</span>
+                </Button>
               )}
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
