@@ -29,6 +29,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Resume session endpoint
+  app.post("/api/assessment/resume", async (req, res) => {
+    try {
+      const { sessionId } = req.body;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      
+      if (session.isCompleted) {
+        return res.status(400).json({ error: "Session already completed" });
+      }
+      
+      res.json({ sessionId: session.sessionId, session });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Get session info
   app.get("/api/assessment/:sessionId", async (req, res) => {
     try {
@@ -224,6 +244,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Download PDF report
+  app.get("/api/assessment/:sessionId/download", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await storage.getAssessmentSession(sessionId);
+      
+      if (!session || !session.isCompleted) {
+        return res.status(404).json({ error: "Completed session not found" });
+      }
+
+      const questions = await storage.getQuestionsBySession(sessionId);
+      
+      // Calculate scores (same logic as results endpoint)
+      const subtestScores: Record<string, any> = {};
+      for (const subtest of SUBTESTS) {
+        const subtestQuestions = questions.filter(q => q.subtest === subtest.name);
+        const scores = subtestQuestions.map(q => (q.aiAnalysis as any)?.scaledScore || 10).filter(Boolean);
+        
+        if (scores.length > 0) {
+          const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+          subtestScores[subtest.name] = {
+            rawScore: scores.reduce((a, b) => a + b, 0),
+            scaledScore: Math.round(avgScore),
+            domain: subtest.domain,
+            questions: subtestQuestions.length,
+          };
+        }
+      }
+
+      const domainScores = AssessmentService.calculateDomainScores(subtestScores);
+      const fullScaleResults = AssessmentService.calculateFullScaleIQ(domainScores);
+      const finalReport = await AssessmentService.generateFinalReport({
+        participantInfo: session.participantInfo,
+        subtestScores,
+        domainScores,
+        fullScaleResults,
+        sessionData: { questionsAnswered: questions.length, totalTime: null }
+      });
+
+      // Generate comprehensive HTML report
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>WAIS-IV Assessment Report</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+            .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; }
+            .section { margin: 30px 0; }
+            .score-box { background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0; }
+            ul { margin: 10px 0; }
+            .disclaimer { font-style: italic; color: #666; margin-top: 40px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Cognitive Assessment Report</h1>
+            <p>WAIS-IV Style Comprehensive Analysis</p>
+            <p>Session ID: ${sessionId}</p>
+          </div>
+          
+          <div class="section">
+            <h2>Overall Results</h2>
+            <div class="score-box">
+              <h3>Full Scale IQ: ${fullScaleResults.standardScore}</h3>
+              <p><strong>Classification:</strong> ${fullScaleResults.classification}</p>
+              <p><strong>Percentile Rank:</strong> ${fullScaleResults.percentile}th percentile</p>
+              <p><strong>Confidence Interval:</strong> ${fullScaleResults.confidenceInterval}</p>
+            </div>
+          </div>
+          
+          <div class="section">
+            <h2>Learning Style Analysis</h2>
+            <div class="score-box">
+              <h3>${finalReport.learningStyle?.learningStyle || 'Not Available'}</h3>
+              <p>${finalReport.learningStyle?.description || 'Analysis not available'}</p>
+            </div>
+          </div>
+          
+          <div class="section">
+            <h2>Career Fit Analysis</h2>
+            <p>Based on your cognitive strengths, these career paths align well with your abilities:</p>
+            <ul>
+              ${finalReport.careerMapping?.map((career: string) => `<li>${career}</li>`).join('') || '<li>Analysis not available</li>'}
+            </ul>
+          </div>
+          
+          <div class="section">
+            <h2>Cognitive Development Training Plan</h2>
+            ${finalReport.improvements?.map((imp: any) => `
+              <div class="score-box">
+                <h3>${imp.domain}</h3>
+                <ul>
+                  ${imp.activities.map((act: string) => `<li>${act}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('') || '<p>No specific recommendations available</p>'}
+          </div>
+          
+          <div class="disclaimer">
+            <p><strong>Disclaimer:</strong> ${finalReport.disclaimer || 'This assessment is for educational purposes only.'}</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      res.setHeader('Content-Type', 'text/html');
+      res.setHeader('Content-Disposition', `attachment; filename="cognitive-assessment-report-${sessionId}.html"`);
+      res.send(htmlContent);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

@@ -135,6 +135,42 @@ The system implements 10 comprehensive subtests across 4 cognitive domains:
   * Integrated career fit mapping based on cognitive strengths
   * Added cognitive development suggestions and diagnostic flags
   * Enhanced progress tracking with configurable test lengths
+- June 16, 2025: Fixed critical user feedback issues:
+  * Implemented question variation tracking to prevent repetition
+  * Added audio-only digit span functionality with visual blocking
+  * Enhanced development recommendations with specific training activities
+  * Fixed PDF download functionality with comprehensive HTML reports
+  * Added session recovery capability for interrupted assessments
+
+## How Background Information Affects Assessment
+
+### Age Impact
+- **Question Difficulty**: Younger participants (18-25) receive slightly more challenging vocabulary and abstract reasoning questions
+- **Scoring Normalization**: IQ scores are age-adjusted using standard WAIS-IV norms to account for cognitive development differences
+- **Time Expectations**: Processing speed subtests adjust expectations based on age-related cognitive changes
+
+### Education Level Impact
+- **Question Content**: Higher education levels trigger more sophisticated vocabulary words and complex reasoning scenarios
+- **Cultural References**: Questions incorporate educational context (scientific concepts for college graduates vs. practical scenarios for high school level)
+- **Scoring Calibration**: AI considers educational exposure when evaluating responses - partial credit given for insight even if terminology isn't precise
+
+### Native Language Impact
+- **Vocabulary Adjustments**: Non-native English speakers receive culturally appropriate vocabulary that doesn't unfairly penalize language learning differences
+- **Response Evaluation**: AI recognizes valid concepts expressed with imperfect grammar or word choice
+- **Cultural Concepts**: Questions avoid idioms or culture-specific references that would disadvantage multilingual participants
+
+### Cultural Background Impact
+- **Question Selection**: AI generates questions using universal concepts rather than culturally specific knowledge
+- **Response Interpretation**: Cultural context influences how answers are evaluated - different cultural expressions of the same concept receive equal credit
+- **Bias Mitigation**: Scoring actively compensates for Western-centric test biases common in traditional IQ assessments
+
+### Learning Considerations Impact
+- **ADHD**: Extended time allowances and recognition that rapid responses don't necessarily indicate lower ability
+- **Dyslexia**: Emphasis on verbal reasoning over reading-dependent tasks; alternative explanations accepted
+- **Anxiety**: Consideration that test anxiety may affect performance; multiple chances for similar concepts
+
+### Real Impact on Scores
+The background information primarily affects **question generation** and **response evaluation**, not the underlying IQ calculation. A brilliant response receives full points regardless of background, but the AI ensures the questions are fair and the evaluation recognizes different ways of expressing intelligence across cultural and educational contexts.
 
 ## User Preferences
 

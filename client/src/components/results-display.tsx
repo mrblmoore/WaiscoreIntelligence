@@ -328,11 +328,21 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
 
           {/* Download Report */}
           <div className="text-center">
-            <Button className="bg-clinical-blue hover:bg-blue-700 text-white px-8 py-3">
+            <Button 
+              className="bg-clinical-blue hover:bg-blue-700 text-white px-8 py-3"
+              onClick={() => {
+                const link = document.createElement('a');
+                link.href = `/api/assessment/${sessionId}/download`;
+                link.download = `cognitive-assessment-report-${sessionId}.html`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }}
+            >
               <Download className="mr-2 h-4 w-4" />
               Download Comprehensive Report
             </Button>
-            <p className="text-sm text-slate-500 mt-2">Detailed clinical report in PDF format</p>
+            <p className="text-sm text-slate-500 mt-2">Detailed clinical report in HTML format</p>
           </div>
         </CardContent>
       </Card>
