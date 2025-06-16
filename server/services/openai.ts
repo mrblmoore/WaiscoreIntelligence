@@ -61,6 +61,15 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
     case "digit_span":
       userPrompt = `Generate a digit span sequence for backwards recall. Length should match difficulty level (${Math.max(3, Math.min(8, difficulty))} digits). This should be audio-only - set isAudioOnly to true. Provide clear audio instructions.`;
       break;
+    case "comprehension":
+      userPrompt = `Generate a comprehension question that tests social judgment, ethics, and real-world application. Ask about social conventions, moral reasoning, or practical problem-solving. Examples: "Why are laws important?" or "What should you do if you see someone drop their wallet?"`;
+      break;
+    case "letter_number_sequencing":
+      userPrompt = `Generate a letter-number sequencing task. Present a mixed sequence of letters and numbers that must be repeated back in alphabetical/numerical order. Length should be ${Math.max(4, Math.min(8, difficulty))} items. Example: "C-7-A-4" should be answered as "4-7-A-C". This should be audio-only - set isAudioOnly to true.`;
+      break;
+    case "figure_weights":
+      userPrompt = `Generate a figure weights problem using symbolic balance scales. Present equations with symbols representing weights, then ask a balance question. Use simple symbols like ⚫, ▲, □, ◆. Example: "If ⚫ = 3 and ▲ = 2, and ⚫ + ▲ = □, how many ⚫ do you need to balance 2 □?"`;
+      break;
     case "logic_sequences":
       userPrompt = `Generate a logical reasoning sequence or pattern completion problem using text/numbers only.`;
       break;

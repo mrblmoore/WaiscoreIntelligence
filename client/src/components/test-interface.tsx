@@ -225,8 +225,8 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
           </CardHeader>
           
           <CardContent className="p-8">
-            {/* Audio-Only Notice for Digit Span */}
-            {session.currentSubtest === "digit_span" && (
+            {/* Audio-Only Notice for Memory Tests */}
+            {(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") && (
               <Alert className="bg-amber-50 border-amber-200 mb-6">
                 <AlertDescription className="flex items-center">
                   <span className="text-amber-800">
@@ -237,7 +237,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             )}
 
             <div className="mb-8">
-              <div className={`text-xl font-medium text-slate-900 mb-4 ${session.currentSubtest === "digit_span" ? "blur-sm select-none pointer-events-none" : ""}`}>
+              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-sm select-none pointer-events-none" : ""}`}>
                 {currentQuestion.questionData?.question}
               </div>
               {currentQuestion.questionData?.hint && (

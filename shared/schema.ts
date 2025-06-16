@@ -77,18 +77,18 @@ export const TEST_CONFIGURATIONS = {
   },
   full: { 
     name: "Full Test", 
-    questions: 100, 
+    questions: 130, 
     reliability: "High (~±5 IQ pts)", 
     useCase: "High-fidelity profiling",
-    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "pattern_completion", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
     questionsPerSubtest: 10
   },
   clinical: { 
     name: "Clinical Gold Standard", 
-    questions: 120, 
+    questions: 156, 
     reliability: "Very high (±3 IQ pts)", 
     useCase: "Legal, diagnostic, Mensa-level",
-    subtests: ["vocabulary", "similarities", "arithmetic", "digit_span", "logic_sequences", "pattern_completion", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
     questionsPerSubtest: 12
   }
 } as const;
@@ -120,10 +120,13 @@ export type Question = typeof questions.$inferSelect;
 export const SUBTESTS = [
   { name: "vocabulary", domain: "Verbal Comprehension", timeLimit: 30 },
   { name: "similarities", domain: "Verbal Comprehension", timeLimit: 30 },
+  { name: "comprehension", domain: "Verbal Comprehension", timeLimit: 90 },
   { name: "arithmetic", domain: "Working Memory", timeLimit: 60 },
   { name: "digit_span", domain: "Working Memory", timeLimit: 120 },
+  { name: "letter_number_sequencing", domain: "Working Memory", timeLimit: 30 },
   { name: "logic_sequences", domain: "Perceptual Reasoning", timeLimit: 90 },
   { name: "pattern_completion", domain: "Perceptual Reasoning", timeLimit: 90 },
+  { name: "figure_weights", domain: "Perceptual Reasoning", timeLimit: 60 },
   { name: "symbol_search", domain: "Processing Speed", timeLimit: 15 },
   { name: "coding", domain: "Processing Speed", timeLimit: 12 },
   { name: "visual_puzzles", domain: "Perceptual Reasoning", timeLimit: 45 },
