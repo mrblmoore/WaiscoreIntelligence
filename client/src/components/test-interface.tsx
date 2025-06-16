@@ -114,12 +114,30 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
     },
   });
 
-  // Load first question
+  // Load first question with better error handling
   useEffect(() => {
     if (!currentQuestion && sessionData?.session && !sessionData.session.isCompleted && !generateQuestionMutation.isPending) {
-      generateQuestionMutation.mutate();
+      // Add delay to prevent rapid refetching during page refresh
+      const timer = setTimeout(() => {
+        generateQuestionMutation.mutate();
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [sessionData, currentQuestion]);
+
+  // Prevent page refresh during assessment
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (currentQuestion && !sessionData?.session?.isCompleted) {
+        e.preventDefault();
+        e.returnValue = 'You have an assessment in progress. Are you sure you want to leave?';
+        return 'You have an assessment in progress. Are you sure you want to leave?';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [currentQuestion, sessionData]);
 
   const handleSubmitAnswer = () => {
     if (!currentQuestion || !userResponse.trim()) {

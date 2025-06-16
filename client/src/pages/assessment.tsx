@@ -14,9 +14,21 @@ import { useToast } from "@/hooks/use-toast";
 export default function Assessment() {
   const { sessionId } = useParams<{ sessionId?: string }>();
   const [activeTab, setActiveTab] = useState("intake");
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(sessionId || null);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(() => {
+    // Persist session ID across page refreshes
+    return sessionId || localStorage.getItem('currentAssessmentSessionId') || null;
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Save session ID to localStorage when it changes
+  useEffect(() => {
+    if (currentSessionId) {
+      localStorage.setItem('currentAssessmentSessionId', currentSessionId);
+    } else {
+      localStorage.removeItem('currentAssessmentSessionId');
+    }
+  }, [currentSessionId]);
 
   // Fetch session data if sessionId exists
   const { data: sessionData, isLoading } = useQuery({
@@ -53,11 +65,29 @@ export default function Assessment() {
       const session = (sessionData as any).session;
       if (session?.isCompleted) {
         setActiveTab("results");
+        localStorage.setItem('lastActiveTab', 'results');
       } else if (session?.currentSubtest) {
         setActiveTab("test");
+        localStorage.setItem('lastActiveTab', 'test');
+      } else {
+        // Restore last active tab on page refresh
+        const lastTab = localStorage.getItem('lastActiveTab');
+        if (lastTab && (lastTab === 'test' || lastTab === 'results')) {
+          setActiveTab(lastTab);
+        }
       }
     }
   }, [sessionData]);
+
+  // Restore tab state on component mount
+  useEffect(() => {
+    if (currentSessionId && !sessionData) {
+      const lastTab = localStorage.getItem('lastActiveTab');
+      if (lastTab && (lastTab === 'test' || lastTab === 'results')) {
+        setActiveTab(lastTab);
+      }
+    }
+  }, [currentSessionId, sessionData]);
 
   const handleStartAssessment = (participantInfo: any) => {
     createSessionMutation.mutate(participantInfo);
@@ -65,7 +95,16 @@ export default function Assessment() {
 
   const handleAssessmentComplete = () => {
     setActiveTab("results");
+    localStorage.setItem('lastActiveTab', 'results');
     queryClient.invalidateQueries({ queryKey: [`/api/assessment/${currentSessionId}`] });
+  };
+
+  // Clean up localStorage when assessment is completed
+  const cleanupSession = () => {
+    localStorage.removeItem('currentAssessmentSessionId');
+    localStorage.removeItem('lastActiveTab');
+    setCurrentSessionId(null);
+    setActiveTab("intake");
   };
 
   if (isLoading) {
