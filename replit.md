@@ -51,6 +51,7 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
 - **Pattern Completion**: Sequential pattern identification
 - **Visual Puzzles**: Text-based spatial assembly tasks
 - **Matrix Reasoning**: Logical pattern matrices using symbols
+- **Figure Weights**: Balance scale problems with symbolic quantitative reasoning
 
 **Working Memory:**
 - **Arithmetic**: Mental calculation without aids
