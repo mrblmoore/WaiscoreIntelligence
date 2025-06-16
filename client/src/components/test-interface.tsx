@@ -100,17 +100,23 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       if (data.isCompleted) {
         onComplete();
       } else {
-        // Generate next question
-        generateQuestionMutation.mutate();
+        // Small delay before generating next question to prevent rapid requests
+        setTimeout(() => {
+          if (!generateQuestionMutation.isPending) {
+            generateQuestionMutation.mutate();
+          }
+        }, 200);
       }
       queryClient.invalidateQueries({ queryKey: [`/api/assessment/${sessionId}`] });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Error submitting answer",
+        description: "Please try again. Your progress has been saved.",
         variant: "destructive",
       });
+      // Try to recover by refetching session data
+      queryClient.invalidateQueries({ queryKey: [`/api/assessment/${sessionId}`] });
     },
   });
 

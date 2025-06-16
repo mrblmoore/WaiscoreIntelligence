@@ -4,6 +4,7 @@ import { useParams } from "wouter";
 import { Brain, Settings, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import IntakeForm from "@/components/intake-form";
 import TestInterface from "@/components/test-interface";
 import ResultsDisplay from "@/components/results-display";
@@ -172,6 +173,29 @@ export default function Assessment() {
 
           {/* Tab Content */}
           <TabsContent value="intake" className="space-y-6">
+            {/* Show session recovery prominently if there's a stored session */}
+            {typeof window !== 'undefined' && localStorage.getItem('currentAssessmentSessionId') && !currentSessionId && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-amber-800">
+                    <strong>Assessment Found:</strong> It looks like you have an assessment in progress.
+                  </span>
+                  <Button 
+                    onClick={() => {
+                      const storedSessionId = localStorage.getItem('currentAssessmentSessionId');
+                      if (storedSessionId) {
+                        setCurrentSessionId(storedSessionId);
+                        setActiveTab('test');
+                      }
+                    }}
+                    className="ml-4 bg-amber-600 hover:bg-amber-700"
+                  >
+                    Resume Assessment
+                  </Button>
+                </div>
+              </div>
+            )}
+            
             <IntakeForm 
               onSubmit={handleStartAssessment}
               isLoading={createSessionMutation.isPending}
