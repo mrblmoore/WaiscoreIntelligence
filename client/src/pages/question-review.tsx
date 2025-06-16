@@ -15,7 +15,7 @@ export default function QuestionReview() {
     enabled: !!sessionId,
   });
 
-  console.log('Question review data:', data, 'Error:', error);
+
 
   if (isLoading) {
     return (
@@ -180,9 +180,9 @@ export default function QuestionReview() {
                           </div>
                           <div className="text-blue-800 text-sm">{question.analysis}</div>
                           
-                          {(question.strengths.length > 0 || question.weaknesses.length > 0) && (
+                          {((Array.isArray(question.strengths) && question.strengths.length > 0) || (Array.isArray(question.weaknesses) && question.weaknesses.length > 0)) && (
                             <div className="mt-3 grid md:grid-cols-2 gap-3">
-                              {question.strengths.length > 0 && (
+                              {Array.isArray(question.strengths) && question.strengths.length > 0 && (
                                 <div>
                                   <div className="font-medium text-green-700 text-sm mb-1">Strengths:</div>
                                   <ul className="text-green-600 text-xs space-y-1">
@@ -193,7 +193,7 @@ export default function QuestionReview() {
                                 </div>
                               )}
                               
-                              {question.weaknesses.length > 0 && (
+                              {Array.isArray(question.weaknesses) && question.weaknesses.length > 0 && (
                                 <div>
                                   <div className="font-medium text-amber-700 text-sm mb-1">Areas for Growth:</div>
                                   <ul className="text-amber-600 text-xs space-y-1">
