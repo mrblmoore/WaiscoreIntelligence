@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { Brain, Settings } from "lucide-react";
+import { Brain, Settings, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import IntakeForm from "@/components/intake-form";
 import TestInterface from "@/components/test-interface";
 import ResultsDisplay from "@/components/results-display";
+import SessionRecovery from "@/components/session-recovery";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -134,6 +135,15 @@ export default function Assessment() {
             <IntakeForm 
               onSubmit={handleStartAssessment}
               isLoading={createSessionMutation.isPending}
+            />
+          </TabsContent>
+
+          <TabsContent value="resume" className="space-y-6">
+            <SessionRecovery 
+              onResumeSession={(sessionId) => {
+                setCurrentSessionId(sessionId);
+                setActiveTab("test");
+              }}
             />
           </TabsContent>
 

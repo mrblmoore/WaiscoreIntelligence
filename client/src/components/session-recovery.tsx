@@ -17,16 +17,9 @@ export default function SessionRecovery({ onResumeSession }: SessionRecoveryProp
 
   const resumeMutation = useMutation({
     mutationFn: async (sessionId: string) => {
-      const response = await apiRequest('/api/assessment/resume', {
-        method: 'POST',
-        body: JSON.stringify({ sessionId }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      return response;
+      return await apiRequest('/api/assessment/resume', 'POST', { sessionId });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       onResumeSession(data.sessionId);
     },
     onError: (error: any) => {

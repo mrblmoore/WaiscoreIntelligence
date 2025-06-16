@@ -23,7 +23,11 @@ export interface ScoringRequest {
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
   const { subtest, difficulty, participantInfo, previousResponses } = request;
 
-  const previousQuestions = previousResponses?.map(r => r.question).join('; ') || 'None';
+  // Extract previous question content to avoid repetition
+  const previousQuestions = previousResponses?.slice(-5)
+    .filter(r => r.questionData?.question)
+    .map(r => r.questionData.question)
+    .join('; ') || 'None';
   
   const systemPrompt = `You are a licensed clinical psychologist trained in administering WAIS-IV cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
