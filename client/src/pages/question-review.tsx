@@ -43,7 +43,7 @@ export default function QuestionReview() {
     );
   }
 
-  const { questions, totalQuestions } = data;
+  const { questions, totalQuestions } = data as { questions: any[], totalQuestions: number };
 
   // Group questions by subtest
   const questionsBySubtest = questions.reduce((acc: any, q: any) => {

@@ -69,7 +69,7 @@ export const TEST_CONFIGURATIONS = {
   },
   short: { 
     name: "Short-Form WAIS", 
-    questions: 52, 
+    questions: 48, 
     reliability: "Moderate (~±7 IQ pts)", 
     useCase: "Educational/career assessment",
     subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "symbol_search"],

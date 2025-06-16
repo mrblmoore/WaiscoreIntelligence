@@ -117,7 +117,7 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="very_short">Very Short Screener (25 questions, ~15 mins) - ⚠️ Low reliability</SelectItem>
-                      <SelectItem value="short">Short-Form WAIS (52 questions, ~35 mins) - ✅ Moderate reliability</SelectItem>
+                      <SelectItem value="short">Short-Form WAIS (48 questions, ~35 mins) - ✅ Moderate reliability</SelectItem>
                       <SelectItem value="extended">Extended Assessment (78 questions, ~50 mins) - ✅ All cognitive domains</SelectItem>
                       <SelectItem value="full">Full Test (130 questions, ~75 mins) - ✅ High reliability</SelectItem>
                       <SelectItem value="clinical">Clinical Gold Standard (156 questions, ~90 mins) - ✅ Very high reliability</SelectItem>
