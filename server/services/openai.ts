@@ -141,9 +141,16 @@ Return response in JSON format with: rawScore (0-4), scaledScore (1-19), percent
 
   const userPrompt = `
 Question: ${JSON.stringify(question)}
-User Response: "${response}"
+User Response: "${response.trim()}"
 Time Spent: ${timeSpent} seconds
 Subtest: ${subtest}
+
+ANSWER NORMALIZATION INSTRUCTIONS:
+- Remove all extra whitespace and normalize formatting before evaluation
+- For arithmetic answers: Accept "12", "twelve", "12.0", " 12 ", "12.00" as equivalent  
+- For symbol matching: Accept "×"/"x", "÷"/"/", "—"/"-" as equivalent variations
+- Focus on conceptual understanding rather than exact formatting
+- Apply cultural sensitivity in evaluation standards
 
 Please provide a comprehensive evaluation.`;
 
