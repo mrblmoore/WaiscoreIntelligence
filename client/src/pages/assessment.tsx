@@ -49,10 +49,11 @@ export default function Assessment() {
 
   // Determine which tab should be active based on session state
   useEffect(() => {
-    if (sessionData && 'session' in sessionData) {
-      if (sessionData.session.isCompleted) {
+    if (sessionData && typeof sessionData === 'object' && 'session' in sessionData) {
+      const session = (sessionData as any).session;
+      if (session?.isCompleted) {
         setActiveTab("results");
-      } else if (sessionData.session.currentSubtest) {
+      } else if (session?.currentSubtest) {
         setActiveTab("test");
       }
     }
@@ -110,7 +111,7 @@ export default function Assessment() {
             <TabsTrigger 
               value="intake" 
               className="flex items-center space-x-2"
-              disabled={!!currentSessionId && sessionData?.session?.currentSubtest}
+              disabled={!!currentSessionId && (sessionData as any)?.session?.currentSubtest}
             >
               <span className="text-sm">👤 Background Intake</span>
             </TabsTrigger>
@@ -124,7 +125,7 @@ export default function Assessment() {
             <TabsTrigger 
               value="results" 
               className="flex items-center space-x-2"
-              disabled={!currentSessionId || !sessionData?.session?.isCompleted}
+              disabled={!currentSessionId || !(sessionData as any)?.session?.isCompleted}
             >
               <span className="text-sm">📊 Results & Interpretation</span>
             </TabsTrigger>
@@ -158,7 +159,7 @@ export default function Assessment() {
           </TabsContent>
 
           <TabsContent value="results" className="space-y-6">
-            {currentSessionId && sessionData?.session?.isCompleted && (
+            {currentSessionId && (sessionData as any)?.session?.isCompleted && (
               <ResultsDisplay sessionId={currentSessionId} />
             )}
           </TabsContent>

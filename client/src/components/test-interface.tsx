@@ -29,11 +29,28 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const queryClient = useQueryClient();
 
   // Audio functionality for memory tests
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasPlayedAudio, setHasPlayedAudio] = useState(false);
+
   const speakQuestion = (text: string) => {
     if ('speechSynthesis' in window) {
+      // Stop any current speech
+      speechSynthesis.cancel();
+      
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.8; // Slightly slower for memory tests
+      utterance.rate = 0.7; // Slower for better memory encoding
       utterance.pitch = 1.0;
+      utterance.volume = 0.9;
+      
+      utterance.onstart = () => {
+        setIsPlaying(true);
+        setHasPlayedAudio(true);
+      };
+      
+      utterance.onend = () => {
+        setIsPlaying(false);
+      };
+      
       speechSynthesis.speak(utterance);
     }
   };
@@ -48,6 +65,8 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       setCurrentQuestion(data.question);
       setUserResponse("");
       setStartTime(new Date());
+      setHasPlayedAudio(false);
+      setIsPlaying(false);
       // Set actual question start time for more accurate timing
       setTimeout(() => {
         setActualQuestionStart(new Date());
@@ -127,7 +146,12 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   };
 
   const handleSkipQuestion = () => {
-    const timeSpent = startTime ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000) : 0;
+    // Use more accurate timing that accounts for processing delays
+    const timeSpent = actualQuestionStart 
+      ? Math.floor((new Date().getTime() - actualQuestionStart.getTime()) / 1000)
+      : startTime 
+      ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+      : 0;
     
     submitAnswerMutation.mutate({
       questionId: currentQuestion.id,
@@ -253,16 +277,28 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             {/* Audio-Only Notice for Memory Tests */}
             {(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") && (
               <Alert className="bg-amber-50 border-amber-200 mb-6">
-                <AlertDescription className="flex items-center">
+                <AlertDescription className="flex items-center justify-between">
                   <span className="text-amber-800">
                     <strong>Audio Question:</strong> This is an auditory memory test. Listen carefully and do not read the question text.
-                    <button 
-                      className="ml-4 px-3 py-1 bg-amber-600 text-white rounded text-sm hover:bg-amber-700"
-                      onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
-                    >
-                      🔊 Play Audio
-                    </button>
                   </span>
+                  <div className="flex items-center space-x-2">
+                    <button 
+                      className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                        isPlaying 
+                          ? 'bg-red-600 text-white hover:bg-red-700' 
+                          : 'bg-amber-600 text-white hover:bg-amber-700'
+                      }`}
+                      onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
+                      disabled={isPlaying}
+                    >
+                      {isPlaying ? 'Playing...' : hasPlayedAudio ? 'Replay Audio' : 'Play Audio'}
+                    </button>
+                    {hasPlayedAudio && (
+                      <span className="text-xs text-amber-700 bg-amber-100 px-2 py-1 rounded">
+                        Audio played
+                      </span>
+                    )}
+                  </div>
                 </AlertDescription>
               </Alert>
             )}

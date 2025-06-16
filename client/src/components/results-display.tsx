@@ -39,7 +39,17 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
     return <div>No results available</div>;
   }
 
-  const { fullScaleResults, domainScores, subtestScores, clinicalInterpretation, learningStyle, careerMapping, cognitiveFlags, improvements, disclaimer } = results || {};
+  const { 
+    fullScaleResults = {}, 
+    domainScores = {}, 
+    subtestScores = {}, 
+    clinicalInterpretation = {}, 
+    learningStyle = {}, 
+    careerMapping = {}, 
+    cognitiveFlags = [], 
+    improvements = [], 
+    disclaimer = "" 
+  } = (results as any) || {};
 
   return (
     <div className="space-y-6">
