@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { participantInfoSchema, type ParticipantInfo } from "@shared/schema";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { participantInfoSchema, type ParticipantInfo, TEST_CONFIGURATIONS } from "@shared/schema";
 
 interface IntakeFormProps {
   onSubmit: (data: ParticipantInfo) => void;
@@ -115,13 +116,57 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="very_short">Very Short Screener (20 questions, ~15 mins) - ⚠️ Low reliability</SelectItem>
-                      <SelectItem value="short">Short-Form (50 questions, ~35 mins) - ✅ Moderate reliability</SelectItem>
-                      <SelectItem value="full">Full Test (100 questions, ~60 mins) - ✅ High reliability</SelectItem>
-                      <SelectItem value="clinical">Clinical Gold Standard (120 questions, ~75 mins) - ✅ Very high reliability</SelectItem>
+                      <SelectItem value="very_short">Very Short Screener (25 questions, ~15 mins) - ⚠️ Low reliability</SelectItem>
+                      <SelectItem value="short">Short-Form WAIS (52 questions, ~35 mins) - ✅ Moderate reliability</SelectItem>
+                      <SelectItem value="extended">Extended Assessment (78 questions, ~50 mins) - ✅ All cognitive domains</SelectItem>
+                      <SelectItem value="full">Full Test (130 questions, ~75 mins) - ✅ High reliability</SelectItem>
+                      <SelectItem value="clinical">Clinical Gold Standard (156 questions, ~90 mins) - ✅ Very high reliability</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="text-sm text-slate-500">Longer assessments provide more accurate results</p>
+                  
+                  {/* Subtest Information Display */}
+                  {field.value && (
+                    <Alert className="mt-3 bg-blue-50 border-blue-200">
+                      <AlertDescription>
+                        <div className="space-y-2">
+                          <div className="font-medium text-blue-900">
+                            {TEST_CONFIGURATIONS[field.value as keyof typeof TEST_CONFIGURATIONS]?.name} - Subtests Included:
+                          </div>
+                          <div className="text-sm text-blue-800">
+                            {(() => {
+                              const config = TEST_CONFIGURATIONS[field.value as keyof typeof TEST_CONFIGURATIONS];
+                              if (!config) return '';
+                              
+                              const subtestNames = {
+                                vocabulary: 'Vocabulary (word definitions)',
+                                similarities: 'Similarities (abstract reasoning)',
+                                comprehension: 'Comprehension (social judgment)',
+                                arithmetic: 'Arithmetic (mental calculation)',
+                                digit_span: 'Digit Span (backwards recall)',
+                                letter_number_sequencing: 'Letter-Number Sequencing (dual-task memory)',
+                                logic_sequences: 'Logic Sequences (pattern reasoning)',
+                                pattern_completion: 'Pattern Completion (visual patterns)',
+                                figure_weights: 'Figure Weights (quantitative logic)',
+                                symbol_search: 'Symbol Search (rapid matching)',
+                                coding: 'Coding (symbol-number pairing)',
+                                visual_puzzles: 'Visual Puzzles (spatial assembly)',
+                                matrix_reasoning: 'Matrix Reasoning (logical matrices)'
+                              };
+                              
+                              return config.subtests.map(subtest => 
+                                subtestNames[subtest as keyof typeof subtestNames] || subtest
+                              ).join(' • ');
+                            })()}
+                          </div>
+                          <div className="text-xs text-blue-700">
+                            {TEST_CONFIGURATIONS[field.value as keyof typeof TEST_CONFIGURATIONS]?.reliability} • {TEST_CONFIGURATIONS[field.value as keyof typeof TEST_CONFIGURATIONS]?.useCase}
+                          </div>
+                        </div>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  
                   <FormMessage />
                 </FormItem>
               )}
