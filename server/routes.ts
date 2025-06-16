@@ -235,6 +235,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         domainScores,
         subtestScores,
         clinicalInterpretation,
+        learningStyle: clinicalInterpretation.learningStyle,
+        careerMapping: clinicalInterpretation.careerMapping,
+        cognitiveFlags: clinicalInterpretation.cognitiveFlags,
+        improvements: clinicalInterpretation.improvements,
+        disclaimer: clinicalInterpretation.disclaimer,
         participantInfo: session.participantInfo,
       };
 
