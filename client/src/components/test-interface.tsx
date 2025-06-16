@@ -30,15 +30,20 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   // Get next question
   const generateQuestionMutation = useMutation({
     mutationFn: async () => {
+      console.log('[DEBUG] Making API request for next question...');
       const response = await apiRequest("POST", `/api/assessment/${sessionId}/next-question`);
-      return response.json();
+      const data = await response.json();
+      console.log('[DEBUG] Received response:', data);
+      return data;
     },
     onSuccess: (data) => {
+      console.log('[DEBUG] onSuccess called with:', data);
       setCurrentQuestion(data.question);
       setUserResponse("");
       setStartTime(new Date());
     },
     onError: (error: any) => {
+      console.error('[DEBUG] onError called with:', error);
       toast({
         title: "Error",
         description: error.message,

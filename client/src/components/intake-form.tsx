@@ -20,8 +20,8 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
   const form = useForm<ParticipantInfo>({
     resolver: zodResolver(participantInfoSchema),
     defaultValues: {
-      age: undefined,
-      education: undefined,
+      age: 18,
+      education: "high_school",
       nativeLanguages: "",
       culturalBackground: "",
       conditions: {
@@ -64,7 +64,8 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
                         max="100"
                         placeholder="Enter your age"
                         {...field}
-                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : 18)}
                       />
                     </FormControl>
                     <FormMessage />
