@@ -58,6 +58,18 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
     case "pattern_completion":
       userPrompt = `Generate a pattern completion problem using text, numbers, or letter sequences that tests perceptual reasoning.`;
       break;
+    case "symbol_search":
+      userPrompt = `Generate a rapid symbol/pattern matching task. Present a target pattern and ask user to find matching elements quickly. Time limit: 15 seconds.`;
+      break;
+    case "coding":
+      userPrompt = `Generate a coding substitution task where numbers correspond to symbols or letters. Present a key and ask user to decode a sequence. Time limit: 12 seconds.`;
+      break;
+    case "visual_puzzles":
+      userPrompt = `Generate a spatial assembly problem using text descriptions. Describe shapes that need to be mentally combined to form a target figure.`;
+      break;
+    case "matrix_reasoning":
+      userPrompt = `Generate a logical pattern matrix using emoji, symbols, or text patterns. Present a 2x2 or 3x3 grid with one missing element.`;
+      break;
   }
 
   try {

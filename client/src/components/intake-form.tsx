@@ -104,6 +104,31 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
 
             <FormField
               control={form.control}
+              name="testLength"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Assessment Length</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select assessment length" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="very_short">Very Short Screener (20 questions, ~15 mins) - ⚠️ Low reliability</SelectItem>
+                      <SelectItem value="short">Short-Form (50 questions, ~35 mins) - ✅ Moderate reliability</SelectItem>
+                      <SelectItem value="full">Full Test (100 questions, ~60 mins) - ✅ High reliability</SelectItem>
+                      <SelectItem value="clinical">Clinical Gold Standard (120 questions, ~75 mins) - ✅ Very high reliability</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-sm text-slate-500">Longer assessments provide more accurate results</p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="nativeLanguages"
               render={({ field }) => (
                 <FormItem>

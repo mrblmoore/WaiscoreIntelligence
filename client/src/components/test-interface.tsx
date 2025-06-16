@@ -119,9 +119,18 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
   const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
   
-  // Calculate progress based on questions completed
-  const questionsPerSubtest = 12;
-  const totalQuestions = SUBTESTS.length * questionsPerSubtest;
+  // Get test configuration for progress calculation
+  const testConfig = session.participantInfo?.testLength || 'full';
+  const configOptions = {
+    very_short: { questionsPerSubtest: 5, subtests: 4 },
+    short: { questionsPerSubtest: 8, subtests: 6 },
+    full: { questionsPerSubtest: 10, subtests: 10 },
+    clinical: { questionsPerSubtest: 12, subtests: 10 }
+  };
+  const config = configOptions[testConfig as keyof typeof configOptions] || configOptions.full;
+  
+  const questionsPerSubtest = config.questionsPerSubtest;
+  const totalQuestions = config.subtests * questionsPerSubtest;
   const questionsCompleted = (currentSubtestIndex * questionsPerSubtest) + session.currentQuestionIndex;
   const progress = (questionsCompleted / totalQuestions) * 100;
   

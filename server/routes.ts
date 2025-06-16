@@ -127,16 +127,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if subtest is complete and update progress
       const questions = await storage.getQuestionsBySession(sessionId);
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
-      const questionsPerSubtest = 12; // Configurable
+      
+      // Get test configuration from participant info
+      const testConfig = session.participantInfo.testLength || 'full';
+      const { TEST_CONFIGURATIONS } = await import('@shared/schema');
+      const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS];
+      const questionsPerSubtest = config.questionsPerSubtest;
 
       let nextSubtest = session.currentSubtest;
       let newQuestionIndex = currentSubtestQuestions.length;
       let isCompleted = false;
 
       if (currentSubtestQuestions.length >= questionsPerSubtest) {
-        const currentIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
-        if (currentIndex < SUBTESTS.length - 1) {
-          nextSubtest = SUBTESTS[currentIndex + 1].name;
+        const availableSubtests = config.subtests;
+        const currentIndex = availableSubtests.findIndex(s => s === session.currentSubtest);
+        if (currentIndex < availableSubtests.length - 1) {
+          nextSubtest = availableSubtests[currentIndex + 1];
           newQuestionIndex = 0; // Reset question index for new subtest
         } else {
           isCompleted = true;

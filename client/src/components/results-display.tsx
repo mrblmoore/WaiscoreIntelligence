@@ -39,7 +39,7 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
     return <div>No results available</div>;
   }
 
-  const { fullScaleResults, domainScores, subtestScores, clinicalInterpretation } = results;
+  const { fullScaleResults, domainScores, subtestScores, clinicalInterpretation, learningStyle, careerMapping, cognitiveFlags, improvements, disclaimer } = results;
 
   return (
     <div className="space-y-6">
@@ -234,6 +234,88 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
               </div>
             </div>
           </div>
+
+          <Separator />
+
+          {/* Learning Style Analysis */}
+          {learningStyle && (
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <Lightbulb className="text-purple-600 mr-2" />
+                Your Learning Style: {learningStyle.learningStyle}
+              </h4>
+              <Alert className="bg-purple-50 border border-purple-200">
+                <AlertDescription className="text-slate-700 leading-relaxed">
+                  {learningStyle.description}
+                </AlertDescription>
+              </Alert>
+            </div>
+          )}
+
+          {/* Career Fit Mapping */}
+          {careerMapping && careerMapping.length > 0 && (
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <TrendingUp className="text-blue-600 mr-2" />
+                Career Fit Analysis
+              </h4>
+              <div className="space-y-2">
+                {careerMapping.map((career: string, index: number) => (
+                  <Badge key={index} variant="secondary" className="mr-2 mb-2 text-sm">
+                    {career}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-sm text-slate-600 mt-2">
+                Based on your cognitive strengths, these career paths may align well with your abilities.
+              </p>
+            </div>
+          )}
+
+          {/* Improvement Suggestions */}
+          {improvements && improvements.length > 0 && (
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <Star className="text-orange-600 mr-2" />
+                Cognitive Development Suggestions
+              </h4>
+              <ul className="space-y-2 text-slate-700">
+                {improvements.map((suggestion: string, index: number) => (
+                  <li key={index} className="flex items-start">
+                    <Lightbulb className="text-orange-600 mr-2 mt-1 h-4 w-4 flex-shrink-0" />
+                    <span>{suggestion}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Cognitive Flags */}
+          {cognitiveFlags && cognitiveFlags.length > 0 && (
+            <div>
+              <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
+                <AlertCircle className="text-amber-600 mr-2" />
+                Performance Pattern Notes
+              </h4>
+              {cognitiveFlags.map((flag: any, index: number) => (
+                <Alert key={index} className={`mb-2 ${flag.severity === 'moderate' ? 'bg-amber-50 border-amber-200' : 'bg-blue-50 border-blue-200'}`}>
+                  <AlertDescription className="text-slate-700">
+                    <strong>{flag.type === 'attention' ? 'Attention Pattern:' : flag.type === 'cognitive_profile' ? 'Cognitive Profile:' : 'Performance Note:'}</strong> {flag.message}
+                  </AlertDescription>
+                </Alert>
+              ))}
+            </div>
+          )}
+
+          {/* Disclaimer */}
+          {disclaimer && (
+            <Alert className="bg-slate-50 border border-slate-200">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-slate-600 text-sm">
+                {disclaimer}
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Separator />
 

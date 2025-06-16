@@ -150,7 +150,134 @@ export class AssessmentService {
     return "Extremely Low";
   }
 
+  static inferLearningStyle(subtestScores: Record<string, any>): any {
+    const verbalScores = (subtestScores.vocabulary?.scaledScore || 10) + (subtestScores.similarities?.scaledScore || 10);
+    const spatialScores = (subtestScores.visual_puzzles?.scaledScore || 10) + (subtestScores.matrix_reasoning?.scaledScore || 10);
+    const speedScores = (subtestScores.symbol_search?.scaledScore || 10) + (subtestScores.coding?.scaledScore || 10);
+    const workingMemoryScores = (subtestScores.arithmetic?.scaledScore || 10) + (subtestScores.digit_span?.scaledScore || 10);
+    
+    const dominantStrength = Math.max(verbalScores, spatialScores, speedScores, workingMemoryScores);
+    
+    let learningStyle = "";
+    let description = "";
+    
+    if (dominantStrength === verbalScores) {
+      learningStyle = "Verbal-Linguistic";
+      description = "You learn best through words, reading, discussion, and verbal explanation. You likely benefit from lectures, note-taking, and verbal processing.";
+    } else if (dominantStrength === spatialScores) {
+      learningStyle = "Visual-Spatial";
+      description = "You learn best through diagrams, charts, images, and spatial relationships. You likely benefit from visual aids and hands-on activities.";
+    } else if (dominantStrength === speedScores) {
+      learningStyle = "Sequential-Rapid";
+      description = "You excel at fast problem-solving and sequential processing. You likely benefit from structured, step-by-step approaches and time-efficient methods.";
+    } else {
+      learningStyle = "Logical-Mathematical";
+      description = "You learn best through logical patterns, abstract reasoning, and systematic approaches. You likely benefit from structured problem-solving and analytical methods.";
+    }
+    
+    return { learningStyle, description, scores: { verbalScores, spatialScores, speedScores, workingMemoryScores } };
+  }
+
+  static generateCareerMapping(subtestScores: Record<string, any>): any {
+    const verbalHigh = (subtestScores.vocabulary?.scaledScore || 10) >= 13;
+    const spatialHigh = (subtestScores.visual_puzzles?.scaledScore || 10) >= 13;
+    const speedHigh = (subtestScores.symbol_search?.scaledScore || 10) >= 13;
+    const reasoningHigh = (subtestScores.logic_sequences?.scaledScore || 10) >= 13;
+    
+    const careerSuggestions = [];
+    
+    if (verbalHigh && reasoningHigh) {
+      careerSuggestions.push("Law, journalism, teaching, consulting, policy writing");
+    }
+    if (spatialHigh && reasoningHigh) {
+      careerSuggestions.push("Engineering, architecture, software development, UX design");
+    }
+    if (speedHigh && spatialHigh) {
+      careerSuggestions.push("Emergency medicine, air traffic control, technical support");
+    }
+    if (reasoningHigh) {
+      careerSuggestions.push("Research, strategic planning, AI development, philosophy");
+    }
+    if (verbalHigh) {
+      careerSuggestions.push("Public speaking, writing, education, communications");
+    }
+    if (spatialHigh) {
+      careerSuggestions.push("Mechanical work, drafting, logistics, visual arts");
+    }
+    
+    return careerSuggestions.length > 0 ? careerSuggestions : ["Balanced cognitive profile suitable for diverse career paths"];
+  }
+
+  static generateCognitiveFlags(subtestScores: Record<string, any>): any {
+    const flags = [];
+    const workingMemory = (subtestScores.arithmetic?.scaledScore || 10) + (subtestScores.digit_span?.scaledScore || 10);
+    const processingSpeed = (subtestScores.symbol_search?.scaledScore || 10) + (subtestScores.coding?.scaledScore || 10);
+    const verbal = (subtestScores.vocabulary?.scaledScore || 10) + (subtestScores.similarities?.scaledScore || 10);
+    const spatial = (subtestScores.visual_puzzles?.scaledScore || 10) + (subtestScores.matrix_reasoning?.scaledScore || 10);
+    
+    if (workingMemory < 18 && processingSpeed < 18) {
+      flags.push({
+        type: "attention",
+        message: "Consistently lower scores in working memory and processing speed may suggest attention-related challenges or executive function considerations.",
+        severity: "moderate"
+      });
+    }
+    
+    if (Math.abs(verbal - spatial) > 6) {
+      flags.push({
+        type: "cognitive_profile",
+        message: "Significant difference between verbal and spatial reasoning abilities. This pattern is common and may inform learning preferences.",
+        severity: "low"
+      });
+    }
+    
+    if (processingSpeed > 26 && workingMemory < 20) {
+      flags.push({
+        type: "performance_pattern",
+        message: "High processing speed with lower working memory may indicate anxiety-related rushing or different cognitive strategies.",
+        severity: "low"
+      });
+    }
+    
+    return flags;
+  }
+
+  static generateImprovementSuggestions(subtestScores: Record<string, any>): any {
+    const suggestions = [];
+    
+    if ((subtestScores.arithmetic?.scaledScore || 10) < 10) {
+      suggestions.push("Working Memory: Practice mental math, dual n-back exercises, and chunking strategies");
+    }
+    if ((subtestScores.vocabulary?.scaledScore || 10) < 10) {
+      suggestions.push("Vocabulary: Read advanced texts, learn new words daily, practice verbal expression");
+    }
+    if ((subtestScores.logic_sequences?.scaledScore || 10) < 10) {
+      suggestions.push("Abstract Reasoning: Practice logic puzzles, Sudoku, and pattern recognition games");
+    }
+    if ((subtestScores.symbol_search?.scaledScore || 10) < 10) {
+      suggestions.push("Processing Speed: Practice timed matching games, speed typing, and attention training");
+    }
+    
+    return suggestions.length > 0 ? suggestions : ["Continue challenging yourself across diverse cognitive domains"];
+  }
+
   static async generateFinalReport(assessmentData: any): Promise<any> {
-    return await generateClinicalInterpretation(assessmentData);
+    const { subtestScores, domainScores, fullScaleResults, participantInfo } = assessmentData;
+    
+    const learningStyle = this.inferLearningStyle(subtestScores);
+    const careerMapping = this.generateCareerMapping(subtestScores);
+    const cognitiveFlags = this.generateCognitiveFlags(subtestScores);
+    const improvements = this.generateImprovementSuggestions(subtestScores);
+    
+    const clinicalInterpretation = await generateClinicalInterpretation(assessmentData);
+    
+    return {
+      ...clinicalInterpretation,
+      learningStyle,
+      careerMapping,
+      cognitiveFlags,
+      improvements,
+      disclaimer: "This assessment is for educational and career guidance purposes. It is not a diagnostic tool. If performance patterns interfere with daily life, consult a licensed psychologist for comprehensive evaluation."
+    };
   }
 }
