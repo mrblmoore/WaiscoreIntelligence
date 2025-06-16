@@ -297,20 +297,53 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
             </div>
           )}
 
-          {/* Cognitive Flags */}
+          {/* Professional Clinical Analysis */}
           {cognitiveFlags && cognitiveFlags.length > 0 && (
             <div>
               <h4 className="text-lg font-medium text-slate-900 mb-3 flex items-center">
-                <AlertCircle className="text-amber-600 mr-2" />
-                Performance Pattern Notes
+                <AlertCircle className="text-purple-600 mr-2" />
+                Clinical Pattern Analysis
               </h4>
-              {cognitiveFlags.map((flag: any, index: number) => (
-                <Alert key={index} className={`mb-2 ${flag.severity === 'moderate' ? 'bg-amber-50 border-amber-200' : 'bg-blue-50 border-blue-200'}`}>
-                  <AlertDescription className="text-slate-700">
-                    <strong>{flag.type === 'attention' ? 'Attention Pattern:' : flag.type === 'cognitive_profile' ? 'Cognitive Profile:' : 'Performance Note:'}</strong> {flag.message}
-                  </AlertDescription>
-                </Alert>
-              ))}
+              <div className="space-y-3">
+                {cognitiveFlags.map((flag: any, index: number) => {
+                  const getSeverityColor = (severity: string) => {
+                    switch(severity) {
+                      case 'significant': return 'bg-red-50 border-red-200';
+                      case 'moderate': return 'bg-amber-50 border-amber-200';
+                      case 'notable': return 'bg-blue-50 border-blue-200';
+                      default: return 'bg-slate-50 border-slate-200';
+                    }
+                  };
+                  
+                  const getTypeLabel = (type: string) => {
+                    switch(type) {
+                      case 'learning_difference': return '📚 Learning Pattern:';
+                      case 'attention_pattern': return '🎯 Attention Profile:';
+                      case 'twice_exceptional': return '🧠 Gifted Pattern:';
+                      case 'educational_access': return '📖 Educational Factor:';
+                      case 'memory_dissociation': return '🧩 Memory Pattern:';
+                      case 'response_style': return '⚡ Response Style:';
+                      case 'cognitive_profile': return '🔍 Cognitive Profile:';
+                      case 'behavioral_pattern': return '⚙️ Behavioral Note:';
+                      default: return '📊 Clinical Note:';
+                    }
+                  };
+
+                  return (
+                    <Alert key={index} className={`${getSeverityColor(flag.severity)}`}>
+                      <AlertDescription className="text-slate-700">
+                        <strong>{getTypeLabel(flag.type)}</strong> {flag.message}
+                      </AlertDescription>
+                    </Alert>
+                  );
+                })}
+              </div>
+              <div className="mt-4 p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                <p className="text-sm text-purple-800">
+                  <strong>Clinical Note:</strong> These patterns are based on established psychological research. 
+                  If any pattern significantly impacts daily functioning, consider consultation with a licensed psychologist.
+                </p>
+              </div>
             </div>
           )}
 

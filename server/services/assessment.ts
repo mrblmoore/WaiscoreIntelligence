@@ -211,35 +211,124 @@ export class AssessmentService {
 
   static generateCognitiveFlags(subtestScores: Record<string, any>): any {
     const flags = [];
-    const workingMemory = (subtestScores.arithmetic?.scaledScore || 10) + (subtestScores.digit_span?.scaledScore || 10);
-    const processingSpeed = (subtestScores.symbol_search?.scaledScore || 10) + (subtestScores.coding?.scaledScore || 10);
-    const verbal = (subtestScores.vocabulary?.scaledScore || 10) + (subtestScores.similarities?.scaledScore || 10);
-    const spatial = (subtestScores.visual_puzzles?.scaledScore || 10) + (subtestScores.matrix_reasoning?.scaledScore || 10);
     
-    if (workingMemory < 18 && processingSpeed < 18) {
+    // Calculate comprehensive domain averages including new subtests
+    const verbalScores = [
+      subtestScores.vocabulary?.scaledScore || 10,
+      subtestScores.similarities?.scaledScore || 10,
+      subtestScores.comprehension?.scaledScore || 10
+    ];
+    
+    const spatialScores = [
+      subtestScores.visual_puzzles?.scaledScore || 10,
+      subtestScores.matrix_reasoning?.scaledScore || 10,
+      subtestScores.logic_sequences?.scaledScore || 10,
+      subtestScores.pattern_completion?.scaledScore || 10,
+      subtestScores.figure_weights?.scaledScore || 10
+    ];
+    
+    const memoryScores = [
+      subtestScores.arithmetic?.scaledScore || 10,
+      subtestScores.digit_span?.scaledScore || 10,
+      subtestScores.letter_number_sequencing?.scaledScore || 10
+    ];
+    
+    const speedScores = [
+      subtestScores.symbol_search?.scaledScore || 10,
+      subtestScores.coding?.scaledScore || 10
+    ];
+
+    const avgVerbal = verbalScores.reduce((a, b) => a + b, 0) / verbalScores.length;
+    const avgSpatial = spatialScores.reduce((a, b) => a + b, 0) / spatialScores.length;
+    const avgMemory = memoryScores.reduce((a, b) => a + b, 0) / memoryScores.length;
+    const avgSpeed = speedScores.reduce((a, b) => a + b, 0) / speedScores.length;
+
+    // Convert to IQ equivalents for clinical analysis
+    const verbalIQ = (avgVerbal - 10) * 15 + 100;
+    const spatialIQ = (avgSpatial - 10) * 15 + 100;
+    const memoryIQ = (avgMemory - 10) * 15 + 100;
+    const speedIQ = (avgSpeed - 10) * 15 + 100;
+
+    // Professional Clinical Pattern Recognition
+
+    // Learning Difference Indicators (20+ point gaps)
+    if (Math.abs(verbalIQ - memoryIQ) >= 20) {
       flags.push({
-        type: "attention",
-        message: "Consistently lower scores in working memory and processing speed may suggest attention-related challenges or executive function considerations.",
-        severity: "moderate"
+        type: "learning_difference",
+        severity: "significant",
+        message: `Notable ${Math.round(Math.abs(verbalIQ - memoryIQ))}-point gap between Verbal (${Math.round(verbalIQ)}) and Working Memory (${Math.round(memoryIQ)}). This pattern may indicate specific learning differences requiring educational accommodations.`
       });
     }
-    
-    if (Math.abs(verbal - spatial) > 6) {
+
+    // ADHD Suspicion Pattern
+    if (speedIQ < memoryIQ - 15) {
+      flags.push({
+        type: "attention_pattern",
+        severity: "moderate",
+        message: "Processing Speed significantly below Working Memory capacity. This pattern is commonly seen in ADHD, perfectionism, or anxiety disorders. Consider professional evaluation for attention difficulties."
+      });
+    }
+
+    // Gifted Masking Pattern
+    if (spatialIQ >= 125 && memoryIQ <= 110 && Math.abs(spatialIQ - memoryIQ) >= 15) {
+      flags.push({
+        type: "twice_exceptional",
+        severity: "notable",
+        message: "High abstract reasoning with relatively lower working memory - a pattern sometimes seen in twice-exceptional learners (gifted individuals with learning differences)."
+      });
+    }
+
+    // Educational vs. Reasoning Discrepancy
+    const vocabularyScore = subtestScores.vocabulary?.scaledScore || 10;
+    const similaritiesScore = subtestScores.similarities?.scaledScore || 10;
+    if (similaritiesScore > vocabularyScore + 3) {
+      flags.push({
+        type: "educational_access",
+        severity: "moderate",
+        message: "Strong abstract reasoning despite weaker vocabulary knowledge suggests good cognitive ability with limited educational exposure or cultural/linguistic factors affecting performance."
+      });
+    }
+
+    // Memory vs. Logic Dissociation (trauma/stress indicator)
+    const arithmeticScore = subtestScores.arithmetic?.scaledScore || 10;
+    const digitSpanScore = subtestScores.digit_span?.scaledScore || 10;
+    if (arithmeticScore > digitSpanScore + 3) {
+      flags.push({
+        type: "memory_dissociation",
+        severity: "moderate",
+        message: "Mathematical reasoning intact despite weaker digit span recall. This pattern may indicate memory difficulties not affecting logical processing, sometimes seen in trauma survivors."
+      });
+    }
+
+    // Response Style - Perfectionism/Anxiety Pattern
+    if (avgSpeed < 8 && avgVerbal > 12) {
+      flags.push({
+        type: "response_style",
+        severity: "moderate", 
+        message: "High verbal ability with notably slow processing speed may indicate perfectionism, anxiety, or strong preference for accuracy over speed in performance."
+      });
+    }
+
+    // Cross-Domain Synthesis - Major Profile Differences
+    if (Math.abs(verbalIQ - spatialIQ) > 25) {
       flags.push({
         type: "cognitive_profile",
-        message: "Significant difference between verbal and spatial reasoning abilities. This pattern is common and may inform learning preferences.",
-        severity: "low"
+        severity: "significant",
+        message: verbalIQ > spatialIQ 
+          ? "Verbal abilities substantially stronger than visual-spatial reasoning. May benefit from language-based learning approaches and verbal instruction methods."
+          : "Visual-spatial abilities substantially stronger than verbal skills. May benefit from hands-on, visual learning methods and spatial demonstrations."
       });
     }
-    
-    if (processingSpeed > 26 && workingMemory < 20) {
+
+    // Impulsivity Detection Pattern
+    if (avgSpeed > 14 && avgVerbal < 9) {
       flags.push({
-        type: "performance_pattern",
-        message: "High processing speed with lower working memory may indicate anxiety-related rushing or different cognitive strategies.",
-        severity: "low"
+        type: "behavioral_pattern",
+        severity: "moderate",
+        message: "Very fast processing with lower accuracy in verbal reasoning may suggest impulsive response style. Consider strategies for slowing down and checking work."
       });
     }
-    
+
     return flags;
   }
 
@@ -291,6 +380,42 @@ export class AssessmentService {
           "Use attention training apps (Focus, Lumosity)",
           "Practice rapid naming exercises (colors, objects, numbers)",
           "Do timed crossword puzzles and word searches"
+        ]
+      });
+    }
+    if ((subtestScores.comprehension?.scaledScore || 10) < 10) {
+      suggestions.push({
+        domain: "Social Judgment & Ethics",
+        activities: [
+          "Read ethics case studies and discuss moral dilemmas",
+          "Practice explaining social conventions and their purposes",
+          "Join community service or volunteer work to gain real-world perspective",
+          "Read about different cultural perspectives on common issues",
+          "Practice problem-solving real-world social situations and conflicts"
+        ]
+      });
+    }
+    if ((subtestScores.figure_weights?.scaledScore || 10) < 10) {
+      suggestions.push({
+        domain: "Quantitative Reasoning",
+        activities: [
+          "Practice balance scale problems and algebraic equations",
+          "Work with symbolic math and abstract number relationships",
+          "Play strategy games involving mathematical thinking (chess, Go)",
+          "Practice mental math with increasingly complex multi-step problems",
+          "Study mathematical relationships and proportional reasoning concepts"
+        ]
+      });
+    }
+    if ((subtestScores.letter_number_sequencing?.scaledScore || 10) < 10) {
+      suggestions.push({
+        domain: "Dual-Task Working Memory",
+        activities: [
+          "Practice sorting mixed letter-number sequences mentally",
+          "Use dual n-back training apps focusing on multiple categories",
+          "Practice holding and manipulating two types of information simultaneously",
+          "Play card games requiring sorting and sequencing with rules",
+          "Practice alphabetizing while counting or doing mental math tasks"
         ]
       });
     }

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a comprehensive full-stack WAIS-IV-style cognitive assessment system featuring advanced AI-powered question generation, multiple test configurations, and enhanced clinical analysis. The application uses OpenAI's GPT-4o with enhanced 0-4 scoring rubrics to generate culturally sensitive questions across 10 cognitive subtests, providing detailed IQ analysis, learning style inference, career mapping, and personalized cognitive development recommendations.
+This is a comprehensive full-stack WAIS-IV-style cognitive assessment system featuring advanced AI-powered question generation, multiple test configurations, and professional-grade clinical analysis. The application uses OpenAI's GPT-4o with enhanced 0-4 scoring rubrics to generate culturally sensitive questions across 13 cognitive subtests, providing detailed IQ analysis, learning style inference, career mapping, clinical pattern recognition, and personalized cognitive development recommendations. The system now matches the analytical depth of professional psychological assessments with cross-domain synthesis, behavioral pattern detection, and diagnostic insights.
 
 ## System Architecture
 
@@ -39,11 +39,12 @@ This is a comprehensive full-stack WAIS-IV-style cognitive assessment system fea
 3. **Results Display**: Shows comprehensive scoring and clinical interpretation
 
 ### Enhanced WAIS-IV Subtest Implementation
-The system implements 10 comprehensive subtests across 4 cognitive domains:
+The system implements 13 comprehensive subtests across 4 cognitive domains:
 
 **Verbal Comprehension:**
 - **Vocabulary**: Word definition with enhanced 0-4 scoring
 - **Similarities**: Abstract reasoning about concept relationships
+- **Comprehension**: Social judgment, ethics, and real-world problem solving
 
 **Perceptual Reasoning:**
 - **Logic Sequences**: Pattern completion and logical reasoning
@@ -54,6 +55,7 @@ The system implements 10 comprehensive subtests across 4 cognitive domains:
 **Working Memory:**
 - **Arithmetic**: Mental calculation without aids
 - **Digit Span**: Backwards sequence recall
+- **Letter-Number Sequencing**: Dual-task alphanumeric ordering
 
 **Processing Speed:**
 - **Symbol Search**: Rapid pattern matching (15-second limit)
@@ -141,6 +143,15 @@ The system implements 10 comprehensive subtests across 4 cognitive domains:
   * Enhanced development recommendations with specific training activities
   * Fixed PDF download functionality with comprehensive HTML reports
   * Added session recovery capability for interrupted assessments
+- June 16, 2025: Major professional enhancement implementation completed:
+  * Added 3 new subtests: Comprehension (ethics/social judgment), Figure Weights (quantitative reasoning), Letter-Number Sequencing (dual-task memory)
+  * Expanded from 10 to 13 subtests for comprehensive assessment
+  * Implemented professional clinical pattern recognition system
+  * Added cross-domain synthesis analysis matching real psychologist methods
+  * Enhanced cognitive flags with learning difference, ADHD, and giftedness detection
+  * Integrated behavioral pattern analysis (perfectionism, impulsivity, anxiety indicators)
+  * Updated test configurations to include all new subtests
+  * Enhanced improvement suggestions with specific training for new domains
 
 ## How Background Information Affects Assessment
 
