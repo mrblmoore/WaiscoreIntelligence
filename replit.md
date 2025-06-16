@@ -153,6 +153,14 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * Integrated behavioral pattern analysis (perfectionism, impulsivity, anxiety indicators)
   * Updated test configurations to include all new subtests
   * Enhanced improvement suggestions with specific training for new domains
+- June 16, 2025: Critical user experience improvements implemented:
+  * Fixed question repetition issue with intelligent concept tracking
+  * Enhanced audio functionality with automatic playback for memory tests
+  * Implemented aggressive text blurring (blur-lg + opacity-10) for audio-only sections
+  * Improved timing accuracy accounting for processing delays
+  * Enhanced answer validation to handle formatting variations (spaces, capitalization)
+  * Added replay controls with visual feedback for audio questions
+  * Implemented concept extraction to prevent duplicate vocabulary words
 
 ## How Background Information Affects Assessment
 

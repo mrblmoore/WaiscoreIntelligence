@@ -82,13 +82,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract concepts/words from previous questions to prevent repetition
       const previousConcepts = currentSubtestQuestions.map(q => {
         if (q.questionData && typeof q.questionData === 'object') {
-          const question = q.questionData.question || '';
-          // For vocabulary: extract the word being defined
-          if (session.currentSubtest === 'vocabulary') {
-            const wordMatch = question.match(/define.*?['"](\w+)['"]|word ['"](\w+)['"]|meaning.*?['"](\w+)['"]|what.*?['"](\w+)['"].*mean/i);
-            return wordMatch ? (wordMatch[1] || wordMatch[2] || wordMatch[3] || wordMatch[4]) : question;
+          const questionData = q.questionData as any;
+          const question = questionData.question || '';
+          
+          // Extract key concepts based on subtest type
+          switch (session.currentSubtest) {
+            case 'vocabulary':
+              // Extract the word being defined
+              const wordMatch = question.match(/define.*?['"](\w+)['"]|word ['"](\w+)['"]|meaning.*?['"](\w+)['"]|what.*?['"](\w+)['"].*mean/i);
+              return wordMatch ? (wordMatch[1] || wordMatch[2] || wordMatch[3] || wordMatch[4]) : '';
+            
+            case 'similarities':
+              // Extract the concepts being compared
+              const conceptMatch = question.match(/how.*?(\w+).*?and.*?(\w+).*?alike|similarity.*?(\w+).*?(\w+)/i);
+              return conceptMatch ? `${conceptMatch[1] || conceptMatch[3]} vs ${conceptMatch[2] || conceptMatch[4]}` : '';
+            
+            case 'comprehension':
+              // Extract the main topic
+              const topicMatch = question.match(/why.*?(\w+)|what.*?(\w+)|how.*?(\w+)/i);
+              return topicMatch ? (topicMatch[1] || topicMatch[2] || topicMatch[3]) : '';
+            
+            default:
+              return question.slice(0, 50); // First 50 chars for other subtests
           }
-          return question;
         }
         return '';
       }).filter(Boolean);
