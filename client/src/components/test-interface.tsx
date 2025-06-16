@@ -49,7 +49,14 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       setUserResponse("");
       setStartTime(new Date());
       // Set actual question start time for more accurate timing
-      setTimeout(() => setActualQuestionStart(new Date()), 100);
+      setTimeout(() => {
+        setActualQuestionStart(new Date());
+        // Auto-play audio for memory subtests
+        if (sessionData?.session?.currentSubtest === "digit_span" || 
+            sessionData?.session?.currentSubtest === "letter_number_sequencing") {
+          setTimeout(() => speakQuestion(data.question?.questionData?.question || ""), 500);
+        }
+      }, 100);
     },
     onError: (error: any) => {
       toast({
@@ -261,7 +268,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             )}
 
             <div className="mb-8">
-              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-md opacity-30 select-none pointer-events-none" : ""}`}>
+              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-lg opacity-10 select-none pointer-events-none filter saturate-0" : ""}`}>
                 {currentQuestion.questionData?.question}
               </div>
               {currentQuestion.questionData?.hint && (

@@ -130,6 +130,13 @@ Consider the participant's background:
 
 Use the full 0-4 range to capture nuanced performance differences. Consider cultural context and educational background when scoring. Provide appropriate credit for responses that show reasoning relative to background.
 
+CRITICAL ANSWER VALIDATION RULES:
+- IGNORE extra spaces, capitalization differences, and minor formatting issues
+- For arithmetic: Accept equivalent answers (e.g., "12", "twelve", "12.0", " 12 ", "12.00")
+- For symbols: Accept common variations (e.g., "×" vs "x", "÷" vs "/", "—" vs "-")
+- Focus on CONCEPTUAL CORRECTNESS over exact formatting
+- Trim whitespace and normalize responses before evaluation
+
 Return response in JSON format with: rawScore (0-4), scaledScore (1-19), percentile, analysis, strengths, weaknesses, culturalConsiderations, and confidenceLevel.`;
 
   const userPrompt = `
@@ -153,7 +160,7 @@ Please provide a comprehensive evaluation.`;
 
     return JSON.parse(aiResponse.choices[0].message.content || "{}");
   } catch (error) {
-    throw new Error(`Failed to score response: ${error.message}`);
+    throw new Error(`Failed to score response: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
@@ -185,6 +192,6 @@ Return response in JSON format with: overallAnalysis, domainAnalysis, culturalCo
 
     return JSON.parse(response.choices[0].message.content || "{}");
   } catch (error) {
-    throw new Error(`Failed to generate clinical interpretation: ${error.message}`);
+    throw new Error(`Failed to generate clinical interpretation: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

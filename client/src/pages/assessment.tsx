@@ -49,7 +49,7 @@ export default function Assessment() {
 
   // Determine which tab should be active based on session state
   useEffect(() => {
-    if (sessionData?.session) {
+    if (sessionData && 'session' in sessionData) {
       if (sessionData.session.isCompleted) {
         setActiveTab("results");
       } else if (sessionData.session.currentSubtest) {
