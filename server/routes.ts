@@ -79,12 +79,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getQuestionsBySession(sessionId);
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
       
+      // Extract concepts/words from previous questions to prevent repetition
+      const previousConcepts = currentSubtestQuestions.map(q => {
+        if (q.questionData && typeof q.questionData === 'object') {
+          const question = q.questionData.question || '';
+          // For vocabulary: extract the word being defined
+          if (session.currentSubtest === 'vocabulary') {
+            const wordMatch = question.match(/define.*?['"](\w+)['"]|word ['"](\w+)['"]|meaning.*?['"](\w+)['"]|what.*?['"](\w+)['"].*mean/i);
+            return wordMatch ? (wordMatch[1] || wordMatch[2] || wordMatch[3] || wordMatch[4]) : question;
+          }
+          return question;
+        }
+        return '';
+      }).filter(Boolean);
+      
       const questionData = await AssessmentService.generateNextQuestion(
         sessionId,
         session.currentSubtest as any,
         currentSubtestQuestions.length,
         session.participantInfo as any,
-        currentSubtestQuestions.map(q => q.aiAnalysis).filter(Boolean)
+        currentSubtestQuestions.map(q => q.aiAnalysis).filter(Boolean),
+        previousConcepts
       );
 
       const question = await storage.createQuestion({

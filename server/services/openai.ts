@@ -10,6 +10,7 @@ export interface QuestionGenerationRequest {
   difficulty: number;
   participantInfo: any;
   previousResponses?: any[];
+  previousConcepts?: string[];
 }
 
 export interface ScoringRequest {
@@ -21,13 +22,15 @@ export interface ScoringRequest {
 }
 
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
-  const { subtest, difficulty, participantInfo, previousResponses } = request;
+  const { subtest, difficulty, participantInfo, previousResponses, previousConcepts } = request;
 
-  // Extract previous question content to avoid repetition
-  const previousQuestions = previousResponses?.slice(-5)
-    .filter(r => r.questionData?.question)
-    .map(r => r.questionData.question)
-    .join('; ') || 'None';
+  // Use extracted concepts for better diversity tracking
+  const conceptsUsed = previousConcepts && previousConcepts.length > 0 
+    ? previousConcepts.join(', ') 
+    : previousResponses?.slice(-5)
+        .filter(r => r.questionData?.question)
+        .map(r => r.questionData.question)
+        .join('; ') || 'None';
   
   const systemPrompt = `You are a licensed clinical psychologist trained in administering WAIS-IV cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
@@ -35,7 +38,10 @@ export async function generateQuestion(request: QuestionGenerationRequest): Prom
 - Native Language(s): ${participantInfo.nativeLanguages}
 - Cultural Background: ${participantInfo.culturalBackground || 'Not specified'}
 
-IMPORTANT: Do NOT repeat or closely resemble these previously asked questions: ${previousQuestions}
+CRITICAL: AVOID REPEATING CONCEPTS! Previously covered topics/words: ${conceptsUsed}
+- Generate questions about COMPLETELY DIFFERENT concepts/words
+- For vocabulary: Use entirely different words, not variations of the same word
+- Ensure conceptual diversity, not just different phrasing
 
 The question should be:
 1. Clinically appropriate for WAIS-IV standards
@@ -50,7 +56,11 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
 
   switch (subtest) {
     case "vocabulary":
-      userPrompt = `Generate a vocabulary definition question. Ask the participant to define a word. Choose a word appropriate for the difficulty level and cultural context.`;
+      userPrompt = `Generate a vocabulary definition question with a COMPLETELY NEW WORD that has never been used before in this session. 
+      - Choose from diverse semantic categories: emotions, abstract concepts, technical terms, descriptive adjectives, action verbs, etc.
+      - Avoid any word that shares the same root, meaning, or concept as previously asked words
+      - Ensure the word is appropriate for difficulty level ${difficulty}/10 and cultural context
+      - Examples of good diversity: "melancholy" → "perseverance" → "abrupt" → "contemplate" → "frugal"`;
       break;
     case "similarities":
       userPrompt = `Generate a similarities question asking how two concepts are alike. The concepts should be culturally appropriate and test abstract reasoning.`;

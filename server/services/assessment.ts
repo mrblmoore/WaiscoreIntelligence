@@ -27,7 +27,7 @@ export class AssessmentService {
     questionIndex: number,
     participantInfo: ParticipantInfo,
     previousResponses: any[] = [],
-    previousQuestions: any[] = []
+    previousConcepts: string[] = []
   ): Promise<any> {
     const difficulty = this.calculateDifficultyLevel(subtest, questionIndex, 
       previousResponses.map(r => r.scaledScore || 10));
@@ -37,6 +37,7 @@ export class AssessmentService {
       difficulty,
       participantInfo,
       previousResponses,
+      previousConcepts,
     });
   }
 
