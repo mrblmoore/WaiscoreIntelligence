@@ -389,14 +389,20 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
           </div>
           
           {/* Question Review Button */}
-          <div className="mt-6 pt-6 border-t border-slate-200">
-            <Button
-              onClick={() => window.open(`/questions/${sessionId}`, '_blank')}
-              variant="outline"
-              className="w-full"
-            >
-              Review Individual Questions & Answers
-            </Button>
+          <div className="mt-8 pt-6 border-t-2 border-slate-300">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold text-slate-900 mb-3">Question Analysis</h3>
+              <Button
+                onClick={() => window.open(`/questions/${sessionId}`, '_blank')}
+                variant="outline"
+                className="w-full py-3 text-base border-2 border-clinical-blue text-clinical-blue hover:bg-clinical-blue hover:text-white"
+              >
+                📋 Review Individual Questions & Answers
+              </Button>
+              <p className="text-sm text-slate-600 mt-2">
+                See which questions you got right or wrong, with detailed AI explanations
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
