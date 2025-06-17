@@ -32,6 +32,9 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasPlayedAudio, setHasPlayedAudio] = useState(false);
 
+  // Extract session early to avoid scoping issues
+  const session = sessionData?.session;
+
   const speakQuestion = (text: string) => {
     if ('speechSynthesis' in window) {
       // Stop any current speech
@@ -231,11 +234,10 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
     });
   };
 
-  if (!sessionData?.session) {
+  if (!session) {
     return <div>Loading...</div>;
   }
 
-  const session = sessionData.session;
   const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
   const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
   
