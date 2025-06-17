@@ -202,13 +202,16 @@ export class AssessmentService {
   }
 
   static generateCareerMapping(subtestScores: Record<string, any>): any {
-    const verbalHigh = (subtestScores.vocabulary?.scaledScore || 10) >= 13;
-    const spatialHigh = (subtestScores.visual_puzzles?.scaledScore || 10) >= 13;
-    const speedHigh = (subtestScores.symbol_search?.scaledScore || 10) >= 13;
-    const reasoningHigh = (subtestScores.logic_sequences?.scaledScore || 10) >= 13;
+    // Lower thresholds to ensure careers appear more consistently
+    const verbalHigh = (subtestScores.vocabulary?.scaledScore || 10) >= 11;
+    const spatialHigh = (subtestScores.visual_puzzles?.scaledScore || 10) >= 11 || (subtestScores.matrix_reasoning?.scaledScore || 10) >= 11;
+    const speedHigh = (subtestScores.symbol_search?.scaledScore || 10) >= 11 || (subtestScores.coding?.scaledScore || 10) >= 11;
+    const reasoningHigh = (subtestScores.logic_sequences?.scaledScore || 10) >= 11 || (subtestScores.similarities?.scaledScore || 10) >= 11;
+    const memoryHigh = (subtestScores.arithmetic?.scaledScore || 10) >= 11 || (subtestScores.digit_span?.scaledScore || 10) >= 11;
     
     const careerSuggestions = [];
     
+    // Primary combinations
     if (verbalHigh && reasoningHigh) {
       careerSuggestions.push("Law, journalism, teaching, consulting, policy writing");
     }
@@ -218,6 +221,11 @@ export class AssessmentService {
     if (speedHigh && spatialHigh) {
       careerSuggestions.push("Emergency medicine, air traffic control, technical support");
     }
+    if (memoryHigh && speedHigh) {
+      careerSuggestions.push("Accounting, data analysis, project management, operations");
+    }
+    
+    // Individual strengths
     if (reasoningHigh) {
       careerSuggestions.push("Research, strategic planning, AI development, philosophy");
     }
@@ -227,8 +235,15 @@ export class AssessmentService {
     if (spatialHigh) {
       careerSuggestions.push("Mechanical work, drafting, logistics, visual arts");
     }
+    if (speedHigh) {
+      careerSuggestions.push("Administrative roles, customer service, quality control");
+    }
+    if (memoryHigh) {
+      careerSuggestions.push("Finance, healthcare, information management, compliance");
+    }
     
-    return careerSuggestions.length > 0 ? careerSuggestions : ["Balanced cognitive profile suitable for diverse career paths"];
+    // Ensure we always return suggestions
+    return careerSuggestions.length > 0 ? [...new Set(careerSuggestions)] : ["Balanced cognitive profile suitable for diverse career paths"];
   }
 
   static generateCognitiveFlags(subtestScores: Record<string, any>): any {

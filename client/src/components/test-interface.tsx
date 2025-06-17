@@ -242,12 +242,13 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
   
   // Get test configuration for progress calculation
-  const testConfig = session.participantInfo?.testLength || 'full';
+  const testConfig = session.participantInfo?.testConfiguration || 'full';
   const configOptions = {
-    very_short: { questionsPerSubtest: 5, subtests: 4 },
-    short: { questionsPerSubtest: 8, subtests: 6 },
-    full: { questionsPerSubtest: 10, subtests: 10 },
-    clinical: { questionsPerSubtest: 12, subtests: 10 }
+    very_short: { questionsPerSubtest: 5, subtests: 5 },
+    short: { questionsPerSubtest: 6, subtests: 8 },
+    extended: { questionsPerSubtest: 6, subtests: 13 },
+    full: { questionsPerSubtest: 10, subtests: 13 },
+    clinical: { questionsPerSubtest: 12, subtests: 13 }
   };
   const config = configOptions[testConfig as keyof typeof configOptions] || configOptions.full;
   
