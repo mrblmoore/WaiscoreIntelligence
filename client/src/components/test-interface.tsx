@@ -154,7 +154,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
 
   // Auto-play audio for memory tests when question loads
   useEffect(() => {
-    if (currentQuestion && (session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing")) {
+    if (currentQuestion && sessionData?.session && (sessionData.session.currentSubtest === "digit_span" || sessionData.session.currentSubtest === "letter_number_sequencing")) {
       // Reset audio state for new question
       setHasPlayedAudio(false);
       setIsPlaying(false);
@@ -176,7 +176,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
         setActualQuestionStart(new Date());
       }, 500);
     }
-  }, [currentQuestion, session.currentSubtest]);
+  }, [currentQuestion, sessionData?.session?.currentSubtest]);
 
   // Prevent page refresh during assessment
   useEffect(() => {
