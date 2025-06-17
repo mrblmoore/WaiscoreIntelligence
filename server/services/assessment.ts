@@ -91,7 +91,7 @@ export class AssessmentService {
     return domainScores;
   }
 
-  static calculateFullScaleIQ(domainScores: Record<string, any>): any {
+  static calculateFullScaleIQ(domainScores: Record<string, any>, testConfiguration?: string): any {
     const domainStandardScores = Object.values(domainScores)
       .map((domain: any) => domain.standardScore)
       .filter(score => score !== undefined);
@@ -103,9 +103,30 @@ export class AssessmentService {
     const avgStandardScore = domainStandardScores.reduce((a, b) => a + b, 0) / domainStandardScores.length;
     const fullScaleIQ = Math.max(45, Math.min(155, Math.round(avgStandardScore)));
 
+    // Get margin of error based on test configuration
+    let marginOfError = 5; // default
+    switch (testConfiguration) {
+      case 'very_short':
+        marginOfError = 15;
+        break;
+      case 'short':
+        marginOfError = 7;
+        break;
+      case 'extended':
+        marginOfError = 6;
+        break;
+      case 'full':
+        marginOfError = 5;
+        break;
+      case 'clinical':
+        marginOfError = 3;
+        break;
+    }
+
     return {
       fullScaleIQ,
-      confidenceInterval: `${fullScaleIQ - 5}-${fullScaleIQ + 5}`,
+      confidenceInterval: `${fullScaleIQ - marginOfError}-${fullScaleIQ + marginOfError}`,
+      marginOfError,
       percentile: this.scoreToPercentile(fullScaleIQ),
       classification: this.getClassification(fullScaleIQ),
     };

@@ -79,7 +79,7 @@ export default function ResultsDisplay({ sessionId }: ResultsDisplayProps) {
               </div>
               <div className="text-lg font-medium text-slate-900 mb-1">95% Confidence Interval</div>
               <div className="text-sm text-slate-600">Range of true ability</div>
-              <div className="text-xs text-slate-500 mt-2">±5 points margin of error</div>
+              <div className="text-xs text-slate-500 mt-2">±{fullScaleResults.marginOfError} points margin of error</div>
             </div>
 
             <div className="text-center">

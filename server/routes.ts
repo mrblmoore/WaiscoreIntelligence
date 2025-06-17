@@ -289,8 +289,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate domain scores
       const domainScores = AssessmentService.calculateDomainScores(subtestScores);
       
-      // Calculate Full Scale IQ
-      const fullScaleResults = AssessmentService.calculateFullScaleIQ(domainScores);
+      // Calculate Full Scale IQ with correct margin of error
+      const participantInfo = session.participantInfo as any;
+      const testConfiguration = participantInfo?.testConfiguration || 'full';
+      const fullScaleResults = AssessmentService.calculateFullScaleIQ(domainScores, testConfiguration);
 
       // Generate clinical interpretation
       const clinicalInterpretation = await AssessmentService.generateFinalReport({
