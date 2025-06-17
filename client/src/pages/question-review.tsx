@@ -81,8 +81,8 @@ export default function QuestionReview() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
+    <div className="min-h-screen bg-slate-50 py-4 sm:py-8">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4">
         {/* Header */}
         <div className="mb-8">
           <Button 
@@ -94,15 +94,15 @@ export default function QuestionReview() {
             Close Review
           </Button>
           
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Question Review</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Question Review</h1>
               <p className="text-slate-600 mt-1">Detailed analysis of your assessment responses</p>
             </div>
             
             {/* Summary Stats */}
-            <div className="text-right">
-              <div className="text-2xl font-bold text-slate-900">{correctAnswers}/{totalQuestions}</div>
+            <div className="text-left sm:text-right">
+              <div className="text-xl sm:text-2xl font-bold text-slate-900">{correctAnswers}/{totalQuestions}</div>
               <div className="text-sm text-slate-600">Correct ({accuracyRate}%)</div>
             </div>
           </div>
@@ -154,17 +154,17 @@ export default function QuestionReview() {
                         <div className="font-medium text-slate-900 mb-2">Question:</div>
                         <div className="text-slate-700 mb-4">{question.question}</div>
                         
-                        <div className="grid md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <div className="font-medium text-slate-900 mb-1">Your Answer:</div>
-                            <div className={`p-2 rounded border ${question.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                            <div className={`p-3 rounded border text-sm ${question.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                               {question.userResponse}
                             </div>
                           </div>
                           
                           <div>
                             <div className="font-medium text-slate-900 mb-1">Expected Answer:</div>
-                            <div className="p-2 rounded border bg-blue-50 border-blue-200">
+                            <div className="p-3 rounded border bg-blue-50 border-blue-200 text-sm">
                               {question.expectedAnswer}
                             </div>
                           </div>
@@ -181,7 +181,7 @@ export default function QuestionReview() {
                           <div className="text-blue-800 text-sm">{question.analysis}</div>
                           
                           {((Array.isArray(question.strengths) && question.strengths.length > 0) || (Array.isArray(question.weaknesses) && question.weaknesses.length > 0)) && (
-                            <div className="mt-3 grid md:grid-cols-2 gap-3">
+                            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                               {Array.isArray(question.strengths) && question.strengths.length > 0 && (
                                 <div>
                                   <div className="font-medium text-green-700 text-sm mb-1">Strengths:</div>
