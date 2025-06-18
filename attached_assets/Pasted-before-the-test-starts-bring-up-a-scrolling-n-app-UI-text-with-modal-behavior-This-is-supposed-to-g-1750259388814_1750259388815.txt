@@ -1,0 +1,64 @@
+before the test starts bring up a scrolling n-app UI text with modal behavior. This is supposed to give a essentially a tutorial on what the test is for, here is what I have so far, feel free to flesh out and add in:
+
+Welcome to Your Cognitive Assessment
+This assessment is based on professional psychological testing standards. It’s designed to explore your reasoning, memory, problem-solving, and processing skills.
+
+Please read this brief tutorial carefully before beginning.
+
+🔍 What This Test Measures
+You’ll work through several sections, each targeting a different type of cognitive ability:
+
+Verbal Comprehension – understanding language and abstract relationships.
+
+Perceptual Reasoning – identifying patterns and solving visual puzzles.
+
+Working Memory – recalling and manipulating short-term information.
+
+Processing Speed – how quickly and accurately you interpret simple visual information.
+
+There’s no need to prepare. This isn’t a knowledge test — it’s about how you think.
+
+🧭 General Rules
+Answer every question, even if you’re unsure. Guessing is okay.
+
+Work within the time limits when provided — but don’t rush unless told to.
+
+Don’t use calculators, note-taking, or any outside help.
+
+You’ll receive your results at the end, with insights into your cognitive profile.
+
+⏱️ Timing and Pace
+Some tasks are timed and prioritize speed. Others value accuracy and reasoning.
+
+You’ll see a countdown where time matters.
+
+If you finish early, you can submit early.
+
+
+ What to Expect By Section
+
+
+Accessibility and Fairness
+We know people come from different backgrounds. This test is designed to be as fair as possible — if something feels unfamiliar, just do your best. Responses are evaluated holistically, not punitively.
+
+If you experience ADHD, learning differences, or anxiety, don’t worry — the system accounts for timing and reasoning quality, not just speed or perfection.
+
+📊 What You’ll Receive Afterward
+After the test, you’ll get a personalized report including:
+
+Your estimated Full-Scale IQ
+
+Subdomain strengths (e.g., memory, logic, processing)
+
+Areas for growth and improvement
+
+Suggested learning styles and environments that may suit you
+
+Ideas for career paths or thinking roles that align with your profile
+
+✅ Ready to Begin?
+Please confirm you’ve read and understood the instructions:
+
+[ ] I’ve read the tutorial and I’m ready to begin the assessment.
+
+Then click Start Test.

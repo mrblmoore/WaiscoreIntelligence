@@ -9,12 +9,14 @@ import IntakeForm from "@/components/intake-form";
 import TestInterface from "@/components/test-interface";
 import ResultsDisplay from "@/components/results-display";
 import SessionRecovery from "@/components/session-recovery";
+import TutorialModal from "@/components/tutorial-modal";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Assessment() {
   const { sessionId } = useParams<{ sessionId?: string }>();
   const [activeTab, setActiveTab] = useState("intake");
+  const [showTutorial, setShowTutorial] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(() => {
     // Persist session ID across page refreshes
     return sessionId || localStorage.getItem('currentAssessmentSessionId') || null;
@@ -91,6 +93,17 @@ export default function Assessment() {
   }, [currentSessionId, sessionData]);
 
   const handleStartAssessment = (participantInfo: any) => {
+    // Show tutorial before starting assessment
+    setShowTutorial(true);
+    // Store participant info temporarily
+    sessionStorage.setItem('pendingParticipantInfo', JSON.stringify(participantInfo));
+  };
+
+  const handleTutorialComplete = () => {
+    // Get stored participant info and create session
+    const participantInfo = JSON.parse(sessionStorage.getItem('pendingParticipantInfo') || '{}');
+    sessionStorage.removeItem('pendingParticipantInfo');
+    setShowTutorial(false);
     createSessionMutation.mutate(participantInfo);
   };
 
@@ -289,6 +302,12 @@ export default function Assessment() {
           </div>
         </div>
       </footer>
+
+      {/* Tutorial Modal */}
+      <TutorialModal 
+        isOpen={showTutorial}
+        onStartTest={handleTutorialComplete}
+      />
     </div>
   );
 }

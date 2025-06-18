@@ -181,7 +181,10 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * This accounts for 1s loading + 5s submission processing delays, making scoring realistic for digital format
   * Fixed "question2.slice is not a function" error in concept extraction for longer tests
   * Implemented immediate timer stop on submission with visual feedback showing exact response time
-  * Timer now displays "Final Time: XX:XX ⏸" when stopped, ensuring accurate timing capture before processing delays
+  * Timer shows "Timer Stopped" when submission occurs, ensuring accurate timing capture before processing delays
+  * Added comprehensive tutorial modal that appears before assessment begins
+  * Tutorial includes detailed explanations of all 4 cognitive domains, subtest descriptions, timing guidelines, and accessibility information
+  * Users must confirm reading tutorial before starting assessment, improving informed consent and test preparation
 
 ## How Background Information Affects Assessment
 
