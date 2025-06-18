@@ -496,34 +496,24 @@ function renderResponseInput(subtest: string, value: string, onChange: (value: s
     case "pattern_completion":
     case "matrix_reasoning":
       return (
-        <Select value={value} onValueChange={onChange}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select your answer (A, B, C, D, E, or F)" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="A">A</SelectItem>
-            <SelectItem value="B">B</SelectItem>
-            <SelectItem value="C">C</SelectItem>
-            <SelectItem value="D">D</SelectItem>
-            <SelectItem value="E">E</SelectItem>
-            <SelectItem value="F">F</SelectItem>
-          </SelectContent>
-        </Select>
+        <Input
+          placeholder="Describe the pattern or provide your answer..."
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="text-lg"
+        />
       );
     
     case "symbol_search":
     case "coding":
       return (
         <div className="space-y-3">
-          <Select value={value} onValueChange={onChange}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select Yes or No" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Yes">Yes - Target found</SelectItem>
-              <SelectItem value="No">No - Target not found</SelectItem>
-            </SelectContent>
-          </Select>
+          <Input
+            placeholder="Enter your answer..."
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="text-lg"
+          />
           <div className="text-sm text-slate-600">
             Quick decision required - trust your first instinct!
           </div>

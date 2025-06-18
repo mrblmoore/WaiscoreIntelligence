@@ -44,11 +44,14 @@ CRITICAL: AVOID REPEATING CONCEPTS! Previously covered topics/words: ${conceptsU
 - Ensure conceptual diversity, not just different phrasing
 
 The question should be:
-1. Clinically appropriate for WAIS-IV standards
+1. Clinically appropriate for WAIS-IV standards - completely open-ended requiring explanation
 2. Culturally sensitive and bias-aware
 3. Difficulty level: ${difficulty}/10
 4. Text-based (no visual elements)
 5. Unique and distinct from previous questions
+6. NO multiple choice options - all responses must be explanatory and descriptive
+
+CRITICAL: Generate ONLY open-ended questions that require reasoning explanation. NEVER include A/B/C/D options or selection lists.
 
 Return response in JSON format with: question, expectedAnswer, scoringCriteria, timeLimit, and isAudioOnly (boolean).`;
 
@@ -98,10 +101,42 @@ This tests dual-task working memory - holding both sequences while mentally reor
       userPrompt = `Generate a figure weights problem using symbolic balance scales. Present equations with symbols representing weights, then ask a balance question. Use simple symbols like ⚫, ▲, □, ◆. Example: "If ⚫ = 3 and ▲ = 2, and ⚫ + ▲ = □, how many ⚫ do you need to balance 2 □?"`;
       break;
     case "logic_sequences":
-      userPrompt = `Generate a logical reasoning sequence or pattern completion problem using text/numbers only.`;
+      userPrompt = `Generate a WAIS-IV style logical reasoning sequence problem:
+
+TASK FORMAT:
+1. Present a sequence of numbers, letters, or logical relationships
+2. Ask the participant to describe the pattern and provide the next element
+3. Use open-ended questioning that requires explanation of reasoning
+
+EXAMPLE:
+"Look at this sequence: 2, 5, 11, 23, 47, ?
+What comes next and why? Explain the pattern you see."
+
+This tests:
+- Abstract reasoning and pattern recognition
+- Logical deduction skills
+- Ability to articulate reasoning process
+
+Avoid: Multiple choice options. Require full explanation of pattern and reasoning.`;
       break;
     case "pattern_completion":
-      userPrompt = `Generate a pattern completion problem using text, numbers, or letter sequences that tests perceptual reasoning.`;
+      userPrompt = `Generate a WAIS-IV style pattern completion problem:
+
+TASK FORMAT:
+1. Present a visual or conceptual pattern using text descriptions
+2. Ask participant to identify and describe the missing element
+3. Require explanation of the underlying pattern
+
+EXAMPLE:
+"Consider this pattern: Circle, Square, Triangle, Circle, Square, ?
+What shape comes next and what is the rule governing this sequence?"
+
+This tests:
+- Perceptual reasoning and pattern identification
+- Sequential processing abilities
+- Verbal explanation of visual-spatial concepts
+
+Avoid: Multiple choice. Require description of pattern and reasoning.`;
       break;
     case "symbol_search":
       userPrompt = `Generate a WAIS-IV style Symbol Search task for visual scanning speed assessment:
@@ -147,10 +182,44 @@ This tests:
 Keep sequences 3-4 characters long for appropriate difficulty level ${difficulty}/10.`;
       break;
     case "visual_puzzles":
-      userPrompt = `Generate a spatial assembly problem using text descriptions. Describe shapes that need to be mentally combined to form a target figure.`;
+      userPrompt = `Generate a WAIS-IV style visual puzzles task:
+
+TASK FORMAT:
+1. Describe geometric shapes or pieces using text
+2. Ask participant to explain how pieces would combine to form a target shape
+3. Require detailed explanation of spatial relationships
+
+EXAMPLE:
+"You have these pieces: Triangle A (pointing up), Rectangle B (horizontal), Circle C (small)
+How would you arrange these pieces to create a house shape? Describe the spatial arrangement."
+
+This tests:
+- Spatial visualization and mental rotation
+- Part-to-whole relationships
+- Verbal description of visual-spatial concepts
+
+Avoid: Multiple choice options. Require detailed spatial reasoning explanation.`;
       break;
     case "matrix_reasoning":
-      userPrompt = `Generate a logical pattern matrix using emoji, symbols, or text patterns. Present a 2x2 or 3x3 grid with one missing element.`;
+      userPrompt = `Generate a WAIS-IV style matrix reasoning problem:
+
+TASK FORMAT:
+1. Present a 2x2 or 3x3 matrix using symbols, patterns, or relationships
+2. Ask participant to describe the pattern and identify what belongs in the missing cell
+3. Require explanation of the underlying logical rule
+
+EXAMPLE:
+"Matrix:
+Row 1: ●●  ●●●
+Row 2: ○○  ???
+What belongs in the missing cell and what rule governs this matrix?"
+
+This tests:
+- Abstract visual reasoning
+- Pattern analysis and rule extraction
+- Logical thinking and explanation ability
+
+Avoid: Multiple choice answers. Require description of pattern and reasoning.`;
       break;
   }
 
@@ -258,12 +327,16 @@ COMPLEXITY ADJUSTMENTS APPLIED:
 - Harder questions (more symbols, longer sequences) get more time allowance
 - This ensures fair scoring regardless of question difficulty variation
 
-ANSWER NORMALIZATION INSTRUCTIONS:
+LIBERAL ANSWER ACCEPTANCE GUIDELINES:
 - Remove all extra whitespace and normalize formatting before evaluation
-- For arithmetic answers: Accept "12", "twelve", "12.0", " 12 ", "12.00" as equivalent  
-- For symbol matching: Accept "×"/"x", "÷"/"/", "—"/"-" as equivalent variations
-- Focus on conceptual understanding rather than exact formatting
-- Apply cultural sensitivity in evaluation standards
+- For arithmetic answers: Accept "12", "twelve", "12.0", " 12 ", "12.00", "12 units", "twelve units" as equivalent
+- For pattern/sequence answers: Accept variations like "triangle", "Triangle", "▲", "tri", as equivalent when conceptually correct
+- For yes/no responses: Accept "yes", "Yes", "y", "true", "correct", "found", "present" as affirmative
+- For coding/symbol tasks: Accept various formatting (spaces, dashes, commas) as long as sequence is correct
+- For reasoning tasks: Credit partial understanding and give points for correct logic even with imperfect expression
+- Prioritize CONCEPTUAL CORRECTNESS over exact wording, spelling, or formatting
+- Be especially generous with non-native speakers and different cultural expressions
+- Apply cultural sensitivity and educational context in evaluation standards
 
 Please provide a comprehensive evaluation using the adjusted timing for Processing Speed subtests.`;
 
