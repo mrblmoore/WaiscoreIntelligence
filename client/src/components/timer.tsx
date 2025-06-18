@@ -5,14 +5,25 @@ import { Badge } from "@/components/ui/badge";
 interface TimerProps {
   startTime: Date;
   timeLimit: number; // in seconds
+  stopTime?: Date | null; // When timer should stop (submission time)
   onTimeUp?: () => void;
 }
 
-export default function Timer({ startTime, timeLimit, onTimeUp }: TimerProps) {
+export default function Timer({ startTime, timeLimit, stopTime, onTimeUp }: TimerProps) {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [isWarning, setIsWarning] = useState(false);
+  const [isStopped, setIsStopped] = useState(false);
 
   useEffect(() => {
+    if (stopTime) {
+      // Timer stopped - calculate final elapsed time
+      const finalElapsed = Math.floor((stopTime.getTime() - startTime.getTime()) / 1000);
+      setTimeElapsed(finalElapsed);
+      setIsStopped(true);
+      return;
+    }
+
+    setIsStopped(false);
     const interval = setInterval(() => {
       const elapsed = Math.floor((new Date().getTime() - startTime.getTime()) / 1000);
       setTimeElapsed(elapsed);

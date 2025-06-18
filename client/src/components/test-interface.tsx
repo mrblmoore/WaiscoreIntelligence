@@ -25,6 +25,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const [userResponse, setUserResponse] = useState("");
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [actualQuestionStart, setActualQuestionStart] = useState<Date | null>(null);
+  const [submissionTime, setSubmissionTime] = useState<Date | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -87,6 +88,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       setCurrentQuestion(data.question);
       setUserResponse("");
       setStartTime(new Date());
+      setSubmissionTime(null); // Reset submission time for new question
       setHasPlayedAudio(false);
       setIsPlaying(false);
       // Set actual question start time for more accurate timing
@@ -204,11 +206,15 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       return;
     }
 
+    // Capture submission time immediately when button is clicked
+    const submissionMoment = new Date();
+    setSubmissionTime(submissionMoment);
+
     // Use more accurate timing that accounts for processing delays
     const timeSpent = actualQuestionStart 
-      ? Math.floor((new Date().getTime() - actualQuestionStart.getTime()) / 1000)
+      ? Math.floor((submissionMoment.getTime() - actualQuestionStart.getTime()) / 1000)
       : startTime 
-      ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+      ? Math.floor((submissionMoment.getTime() - startTime.getTime()) / 1000)
       : 0;
     
     submitAnswerMutation.mutate({
@@ -219,11 +225,15 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   };
 
   const handleSkipQuestion = () => {
+    // Capture submission time immediately when skip button is clicked
+    const submissionMoment = new Date();
+    setSubmissionTime(submissionMoment);
+    
     // Use more accurate timing that accounts for processing delays
     const timeSpent = actualQuestionStart 
-      ? Math.floor((new Date().getTime() - actualQuestionStart.getTime()) / 1000)
+      ? Math.floor((submissionMoment.getTime() - actualQuestionStart.getTime()) / 1000)
       : startTime 
-      ? Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+      ? Math.floor((submissionMoment.getTime() - startTime.getTime()) / 1000)
       : 0;
     
     submitAnswerMutation.mutate({

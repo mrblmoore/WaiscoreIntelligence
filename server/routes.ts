@@ -103,7 +103,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               return topicMatch ? (topicMatch[1] || topicMatch[2] || topicMatch[3]) : '';
             
             default:
-              return question.slice(0, 50); // First 50 chars for other subtests
+              return typeof question === 'string' ? question.slice(0, 50) : String(question || '').slice(0, 50); // First 50 chars for other subtests
           }
         }
         return '';
