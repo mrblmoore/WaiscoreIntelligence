@@ -180,7 +180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currentSubtestQuestions = questions.filter(q => q.subtest === session.currentSubtest);
       
       // Get test configuration from participant info
-      const testConfig = (session.participantInfo as any)?.testLength || 'full';
+      const testConfig = (session.participantInfo as any)?.testLength || (session.participantInfo as any)?.testConfiguration || 'full';
       const { TEST_CONFIGURATIONS } = await import('@shared/schema');
       const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS];
       const questionsPerSubtest = config.questionsPerSubtest;
@@ -291,7 +291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate Full Scale IQ with correct margin of error
       const participantInfo = session.participantInfo as any;
-      const testConfiguration = participantInfo?.testConfiguration || 'full';
+      const testConfiguration = participantInfo?.testLength || participantInfo?.testConfiguration || 'full';
       const fullScaleResults = AssessmentService.calculateFullScaleIQ(domainScores, testConfiguration);
 
       // Generate clinical interpretation
