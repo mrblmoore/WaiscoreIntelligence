@@ -42,44 +42,42 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       
       const utterance = new SpeechSynthesisUtterance(text);
       
-      // Enhanced settings for memory tests - especially Letter-Number Sequencing
-      if (session.currentSubtest === "letter_number_sequencing") {
-        utterance.rate = 0.6; // Even slower for complex dual-task instructions
-        utterance.pitch = 1.1; // Slightly higher pitch for clarity
-        utterance.volume = 1.0; // Maximum volume
-        
-        // Try to use a higher quality voice if available
-        const voices = speechSynthesis.getVoices();
-        const englishVoices = voices.filter(voice => voice.lang.startsWith('en'));
-        if (englishVoices.length > 0) {
-          // Prefer neural/premium voices if available
-          const premiumVoice = englishVoices.find(voice => 
-            voice.name.includes('Neural') || 
-            voice.name.includes('Premium') || 
-            voice.name.includes('Enhanced')
-          );
-          utterance.voice = premiumVoice || englishVoices[0];
-        }
-      } else {
-        utterance.rate = 0.7; // Standard rate for other memory tests
-        utterance.pitch = 1.0;
-        utterance.volume = 0.9;
+      // Enhanced voice settings for Letter-Number Sequencing
+      utterance.rate = 0.7; // Slower for better comprehension
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+      
+      // Try to use a higher quality voice
+      const voices = speechSynthesis.getVoices();
+      const preferredVoices = voices.filter(voice => 
+        voice.name.includes('Google') || 
+        voice.name.includes('Microsoft') ||
+        voice.name.includes('Alex') ||
+        voice.name.includes('Daniel') ||
+        voice.name.includes('Samantha')
+      );
+      
+      if (preferredVoices.length > 0) {
+        utterance.voice = preferredVoices[0];
       }
       
-      utterance.onstart = () => {
-        setIsPlaying(true);
-        setHasPlayedAudio(true);
-      };
-      
+      setIsPlaying(true);
       utterance.onend = () => {
         setIsPlaying(false);
+        setHasPlayedAudio(true);
       };
       
       speechSynthesis.speak(utterance);
     }
   };
 
-  // Get next question
+  const replayAudio = () => {
+    if (currentQuestion?.questionData?.question) {
+      speakQuestion(currentQuestion.questionData.question);
+    }
+  };
+
+  // Generate next question
   const generateQuestionMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest("POST", `/api/assessment/${sessionId}/next-question`);
@@ -124,12 +122,10 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       if (data.isCompleted) {
         onComplete();
       } else {
-        // Small delay before generating next question to prevent rapid requests
+        // Auto-generate next question after brief delay
         setTimeout(() => {
-          if (!generateQuestionMutation.isPending) {
-            generateQuestionMutation.mutate();
-          }
-        }, 200);
+          generateQuestionMutation.mutate();
+        }, 500);
       }
       queryClient.invalidateQueries({ queryKey: [`/api/assessment/${sessionId}`] });
     },
@@ -193,13 +189,16 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
 
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [currentQuestion, sessionData]);
+  }, [currentQuestion, sessionData?.session?.isCompleted]);
 
   const handleSubmitAnswer = () => {
-    if (!currentQuestion || !userResponse.trim()) {
+    if (!currentQuestion) return;
+
+    // Enhanced validation for specific subtests
+    if (!userResponse.trim() && session.currentSubtest !== "symbol_search" && session.currentSubtest !== "coding") {
       toast({
         title: "Please provide an answer",
-        description: "You must enter a response before continuing.",
+        description: "Enter your response before continuing.",
         variant: "destructive",
       });
       return;
@@ -241,19 +240,26 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
   const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
   
-  // Get test configuration for progress calculation
+  // Get test configuration for progress calculation with correct question counts
   const testConfig = session.participantInfo?.testLength || session.participantInfo?.testConfiguration || 'full';
-  // Import actual test configurations from schema
-  const { TEST_CONFIGURATIONS } = require('@shared/schema');
-  const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS] || TEST_CONFIGURATIONS.full;
+  
+  // Use correct configurations that match schema exactly
+  const configOptions = {
+    very_short: { questionsPerSubtest: 5, questions: 25, subtests: 5 },
+    short: { questionsPerSubtest: 6, questions: 48, subtests: 8 },
+    extended: { questionsPerSubtest: 6, questions: 78, subtests: 13 },
+    full: { questionsPerSubtest: 10, questions: 130, subtests: 13 },
+    clinical: { questionsPerSubtest: 12, questions: 156, subtests: 13 }
+  };
+  const config = configOptions[testConfig as keyof typeof configOptions] || configOptions.full;
   
   const questionsPerSubtest = config.questionsPerSubtest;
-  const totalQuestions = config.questions; // Use total questions directly from schema
-  const questionsCompleted = (currentSubtestIndex * questionsPerSubtest) + session.currentQuestionIndex;
+  const totalQuestions = config.questions;
+  const questionsCompleted = (currentSubtestIndex * questionsPerSubtest) + (session.currentQuestionIndex || 0);
   const progress = (questionsCompleted / totalQuestions) * 100;
   
   // Current subtest progress
-  const subtestProgress = (session.currentQuestionIndex / questionsPerSubtest) * 100;
+  const subtestProgress = ((session.currentQuestionIndex || 0) / questionsPerSubtest) * 100;
 
   return (
     <div className="space-y-6">
@@ -269,7 +275,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
                 Domain: <Badge variant="secondary">{currentSubtest?.domain}</Badge>
               </div>
               <div className="text-sm text-slate-600">
-                Question: <span className="font-medium text-slate-900">{session.currentQuestionIndex + 1}</span> of <span className="font-medium text-slate-900">{questionsPerSubtest}</span>
+                Question: <span className="font-medium text-slate-900">{(session.currentQuestionIndex || 0) + 1}</span> of <span className="font-medium text-slate-900">{questionsPerSubtest}</span>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -294,7 +300,7 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             
             <div className="flex justify-between text-xs text-slate-500">
               <span>Current Subtest: {currentSubtest?.name.replace('_', ' ')}</span>
-              <span>{session.currentQuestionIndex} of {questionsPerSubtest}</span>
+              <span>{session.currentQuestionIndex || 0} of {questionsPerSubtest}</span>
             </div>
             <Progress value={subtestProgress} className="w-full h-2" />
           </div>
@@ -330,131 +336,95 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
       {/* Question Card */}
       {currentQuestion && (
         <Card>
-          <CardHeader className="border-b border-slate-200">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">
-                {currentSubtest?.name.replace('_', ' ').toUpperCase()} Subtest
-              </CardTitle>
-              <Badge variant="secondary">{currentSubtest?.domain}</Badge>
-            </div>
-            <p className="text-slate-600">
-              {getSubtestInstructions(session.currentSubtest)}
-            </p>
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold text-slate-900">
+              {getSubtestInstructions(session.currentSubtest || "")}
+            </CardTitle>
           </CardHeader>
-          
-          <CardContent className="p-8">
-            {/* Audio-Only Notice for Memory Tests */}
+          <CardContent className="p-6">
+            {/* Audio Controls for Memory Tests */}
             {(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") && (
-              <div className="space-y-4 mb-6">
-                <Alert className="bg-amber-50 border-amber-200">
-                  <AlertDescription className="flex items-center justify-between">
-                    <span className="text-amber-800">
-                      <strong>Audio Question:</strong> This is an auditory memory test. Listen carefully and do not read the question text.
-                    </span>
-                    <div className="flex items-center space-x-2">
-                      <button 
-                        className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
-                          isPlaying 
-                            ? 'bg-red-600 text-white hover:bg-red-700' 
-                            : 'bg-amber-600 text-white hover:bg-amber-700'
-                        }`}
-                        onClick={() => speakQuestion(currentQuestion.questionData?.question || "")}
-                        disabled={isPlaying}
-                      >
-                        {isPlaying ? 'Playing...' : hasPlayedAudio ? 'Replay Audio' : 'Play Audio'}
-                      </button>
-                      {hasPlayedAudio && (
-                        <span className="text-xs text-amber-700 bg-amber-100 px-2 py-1 rounded">
-                          Audio played
-                        </span>
-                      )}
-                    </div>
-                  </AlertDescription>
-                </Alert>
-                
-                {session.currentSubtest === "letter_number_sequencing" && (
-                  <Alert className="bg-blue-50 border-blue-200">
-                    <AlertDescription>
-                      <div className="space-y-2">
-                        <div className="text-blue-900 font-semibold text-sm">Letter-Number Sequencing Task:</div>
-                        <div className="text-blue-800 text-sm space-y-1">
-                          <div><strong>Step 1:</strong> Listen to the sequence of letters and numbers</div>
-                          <div><strong>Step 2:</strong> Repeat them back in this order:</div>
-                          <div className="ml-4 space-y-1">
-                            <div>• <strong>Numbers first</strong> (in numerical order: 1, 2, 3...)</div>
-                            <div>• <strong>Then letters</strong> (in alphabetical order: A, B, C...)</div>
-                          </div>
-                          <div className="bg-blue-100 p-2 rounded text-xs">
-                            <strong>Example:</strong> If you hear "B-3-A-1" → Answer "1-3-A-B"
-                          </div>
-                        </div>
-                      </div>
-                    </AlertDescription>
-                  </Alert>
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-sm font-medium text-blue-900">Audio Question</div>
+                  <Button
+                    onClick={replayAudio}
+                    variant="outline"
+                    size="sm"
+                    disabled={isPlaying}
+                    className="text-blue-700 border-blue-300 hover:bg-blue-100"
+                  >
+                    {isPlaying ? "Playing..." : "🔊 Replay Audio"}
+                  </Button>
+                </div>
+                <div className="text-sm text-blue-800">
+                  Listen carefully to the sequence and enter your response below.
+                </div>
+                {hasPlayedAudio && (
+                  <div className="text-xs text-blue-600 mt-2">✓ Audio played</div>
                 )}
               </div>
             )}
 
-            <div className="mb-8">
-              <div className={`text-xl font-medium text-slate-900 mb-4 ${(session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") ? "blur-lg opacity-10 select-none pointer-events-none filter saturate-0" : ""}`}>
+            {/* Question Display with Visual Blocking for Audio Tests */}
+            <div className="mb-6">
+              <div className={`text-lg text-slate-900 ${
+                (session.currentSubtest === "digit_span" || session.currentSubtest === "letter_number_sequencing") 
+                ? "blur-lg opacity-10 pointer-events-none select-none" 
+                : ""
+              }`}>
                 {currentQuestion.questionData?.question}
               </div>
-              {currentQuestion.questionData?.hint && (
-                <Alert className="bg-blue-50 border-l-4 border-clinical-blue">
-                  <AlertDescription>
-                    {currentQuestion.questionData.hint}
-                  </AlertDescription>
-                </Alert>
+              
+              {/* Special Instructions for Letter-Number Sequencing */}
+              {session.currentSubtest === "letter_number_sequencing" && (
+                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div className="text-sm font-medium text-yellow-900 mb-2">Instructions:</div>
+                  <div className="text-sm text-yellow-800">
+                    1. Listen to the sequence of letters and numbers<br/>
+                    2. Say the numbers first in ascending order<br/>
+                    3. Then say the letters in alphabetical order<br/>
+                    4. Example: If you hear "B-5-A-2", respond with "2-5-A-B"
+                  </div>
+                </div>
               )}
             </div>
 
-            {/* Response Area */}
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-slate-700">Your Response:</label>
-              
-              {renderResponseInput(session.currentSubtest, userResponse, setUserResponse)}
-              
-              <div className="flex justify-between items-center text-sm text-slate-500">
-                <span>Be specific and comprehensive in your response</span>
-                <span>{userResponse.length}/500 characters</span>
-              </div>
+            {/* Response Input */}
+            <div className="mb-6">
+              {renderResponseInput(session.currentSubtest || "", userResponse, setUserResponse)}
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-between mt-8 pt-6 border-t border-slate-200">
+            <div className="flex gap-3">
               <Button
-                variant="outline"
+                onClick={handleSubmitAnswer}
+                disabled={submitAnswerMutation.isPending}
+                className="flex-1 bg-clinical-blue hover:bg-blue-700 text-white"
+              >
+                {submitAnswerMutation.isPending ? "Submitting..." : "Submit Answer"}
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              
+              <Button
                 onClick={handleSkipQuestion}
                 disabled={submitAnswerMutation.isPending}
+                variant="outline"
+                className="text-slate-600 border-slate-300 hover:bg-slate-50"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
                 Skip Question
               </Button>
-              <div className="space-x-3">
-                <Button variant="outline">
-                  <Pause className="mr-2 h-4 w-4" />
-                  Save & Pause
-                </Button>
-                <Button
-                  onClick={handleSubmitAnswer}
-                  disabled={submitAnswerMutation.isPending || !userResponse.trim()}
-                  className="bg-clinical-blue hover:bg-blue-700 text-white"
-                >
-                  {submitAnswerMutation.isPending ? "Submitting..." : "Submit Answer"}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </div>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {generateQuestionMutation.isPending && (
+      {/* Loading State */}
+      {!currentQuestion && (
         <Card>
-          <CardContent className="p-8 text-center">
+          <CardContent className="p-12 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-clinical-blue mx-auto mb-4"></div>
-            <p className="text-slate-600 mb-2">AI is generating your personalized question...</p>
-            <p className="text-sm text-slate-500">This may take a few seconds as we create content tailored to your background</p>
+            <p className="text-slate-600">Generating your next question...</p>
           </CardContent>
         </Card>
       )}
@@ -465,82 +435,94 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
 function getSubtestInstructions(subtest: string): string {
   switch (subtest) {
     case "vocabulary":
-      return "Define the meaning of the given word as clearly and completely as possible.";
+      return "Define the meaning of each word";
     case "similarities":
-      return "Explain how these two things are similar or alike.";
-    case "symbol_search":
-      return "Find the matching symbol or pattern as quickly as possible. Speed is important.";
-    case "coding":
-      return "Use the provided key to decode the sequence as quickly as possible.";
-    case "visual_puzzles":
-      return "Determine which pieces fit together to form the target shape.";
-    case "matrix_reasoning":
-      return "Select the option that best completes the pattern matrix.";
+      return "Explain how these two things are alike";
+    case "comprehension":
+      return "Answer questions about social situations and common knowledge";
     case "arithmetic":
-      return "Solve the following problem without using pencil, paper, or calculator.";
+      return "Solve math problems mentally (no calculator)";
     case "digit_span":
-      return "Repeat the following number sequence in reverse order.";
+      return "Listen to the number sequence and repeat it backwards";
     case "letter_number_sequencing":
-      return "Listen to the sequence of letters and numbers. Repeat them back with NUMBERS FIRST (in numerical order), then LETTERS (in alphabetical order). Example: If you hear 'B-3-A-1', answer '1-3-A-B'.";
+      return "Listen to letters and numbers, then say numbers first (ascending) then letters (alphabetical)";
     case "logic_sequences":
-      return "Complete the logical sequence or pattern.";
+      return "Complete the logical pattern";
     case "pattern_completion":
-      return "Identify what comes next in the pattern.";
+      return "Identify the missing element in the sequence";
+    case "figure_weights":
+      return "Determine what's needed to balance the scale";
+    case "symbol_search":
+      return "Find the target symbols in the search group (15 seconds each)";
+    case "coding":
+      return "Match symbols to numbers using the key (12 seconds each)";
+    case "visual_puzzles":
+      return "Identify which pieces combine to form the target shape";
+    case "matrix_reasoning":
+      return "Complete the pattern matrix";
     default:
-      return "Follow the instructions provided with the question.";
+      return "Complete the cognitive task";
   }
 }
 
 function renderResponseInput(subtest: string, value: string, onChange: (value: string) => void) {
   switch (subtest) {
-    case "arithmetic":
+    case "similarities":
+    case "comprehension":
       return (
-        <div className="flex items-center space-x-3 max-w-md">
-          <Input
-            type="number"
-            placeholder="0"
-            value={value.split('|')[0] || ""}
-            onChange={(e) => onChange(`${e.target.value}|${value.split('|')[1] || 'number'}`)}
-            className="text-center text-lg"
-          />
-          <Select 
-            value={value.split('|')[1] || 'number'} 
-            onValueChange={(unit) => onChange(`${value.split('|')[0] || ''}|${unit}`)}
-          >
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="number">number</SelectItem>
-              <SelectItem value="mph">mph</SelectItem>
-              <SelectItem value="minutes">minutes</SelectItem>
-              <SelectItem value="dollars">dollars</SelectItem>
-              <SelectItem value="percent">percent</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      );
-    
-    case "digit_span":
-      return (
-        <Input
-          type="text"
-          placeholder="Enter digits separated by spaces"
+        <Textarea
+          placeholder="Enter your detailed explanation..."
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="text-center text-xl font-mono tracking-wider max-w-md mx-auto"
+          className="min-h-[120px]"
         />
+      );
+    
+    case "logic_sequences":
+    case "pattern_completion":
+    case "matrix_reasoning":
+      return (
+        <Select value={value} onValueChange={onChange}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select your answer (A, B, C, D, E, or F)" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="A">A</SelectItem>
+            <SelectItem value="B">B</SelectItem>
+            <SelectItem value="C">C</SelectItem>
+            <SelectItem value="D">D</SelectItem>
+            <SelectItem value="E">E</SelectItem>
+            <SelectItem value="F">F</SelectItem>
+          </SelectContent>
+        </Select>
+      );
+    
+    case "symbol_search":
+    case "coding":
+      return (
+        <div className="space-y-3">
+          <Select value={value} onValueChange={onChange}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select Yes or No" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Yes">Yes - Target found</SelectItem>
+              <SelectItem value="No">No - Target not found</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="text-sm text-slate-600">
+            Quick decision required - trust your first instinct!
+          </div>
+        </div>
       );
     
     default:
       return (
-        <Textarea
-          rows={4}
-          placeholder="Type your answer here..."
+        <Input
+          placeholder="Enter your answer..."
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="resize-none"
-          maxLength={500}
+          className="text-lg"
         />
       );
   }
