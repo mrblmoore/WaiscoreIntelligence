@@ -185,6 +185,10 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * Added comprehensive tutorial modal that appears before assessment begins
   * Tutorial includes detailed explanations of all 4 cognitive domains, subtest descriptions, timing guidelines, and accessibility information
   * Users must confirm reading tutorial before starting assessment, improving informed consent and test preparation
+  * Removed all multiple-choice question formats to align with authentic WAIS-IV methodology
+  * Converted all subtests to open-ended responses requiring explanation and reasoning
+  * Enhanced liberal answer validation to prevent syntax issues from causing incorrect failures
+  * System now prioritizes conceptual correctness over exact formatting, spelling, or wording
 
 ## How Background Information Affects Assessment
 
