@@ -126,19 +126,19 @@ export type AssessmentSession = typeof assessmentSessions.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 
 export const SUBTESTS = [
-  { name: "vocabulary", domain: "Verbal Comprehension", timeLimit: 30 },
-  { name: "similarities", domain: "Verbal Comprehension", timeLimit: 30 },
-  { name: "comprehension", domain: "Verbal Comprehension", timeLimit: 90 },
-  { name: "arithmetic", domain: "Working Memory", timeLimit: 60 },
-  { name: "digit_span", domain: "Working Memory", timeLimit: 120 },
-  { name: "letter_number_sequencing", domain: "Working Memory", timeLimit: 30 },
-  { name: "logic_sequences", domain: "Perceptual Reasoning", timeLimit: 90 },
-  { name: "pattern_completion", domain: "Perceptual Reasoning", timeLimit: 90 },
-  { name: "figure_weights", domain: "Perceptual Reasoning", timeLimit: 60 },
-  { name: "symbol_search", domain: "Processing Speed", timeLimit: 15 },
-  { name: "coding", domain: "Processing Speed", timeLimit: 12 },
-  { name: "visual_puzzles", domain: "Perceptual Reasoning", timeLimit: 45 },
-  { name: "matrix_reasoning", domain: "Perceptual Reasoning", timeLimit: 60 },
+  { name: "vocabulary", domain: "Verbal Comprehension", timeLimit: 35 },
+  { name: "similarities", domain: "Verbal Comprehension", timeLimit: 35 },
+  { name: "comprehension", domain: "Verbal Comprehension", timeLimit: 95 },
+  { name: "arithmetic", domain: "Working Memory", timeLimit: 65 },
+  { name: "digit_span", domain: "Working Memory", timeLimit: 125 },
+  { name: "letter_number_sequencing", domain: "Working Memory", timeLimit: 35 },
+  { name: "logic_sequences", domain: "Perceptual Reasoning", timeLimit: 95 },
+  { name: "pattern_completion", domain: "Perceptual Reasoning", timeLimit: 95 },
+  { name: "figure_weights", domain: "Perceptual Reasoning", timeLimit: 65 },
+  { name: "symbol_search", domain: "Processing Speed", timeLimit: 20 },
+  { name: "coding", domain: "Processing Speed", timeLimit: 17 },
+  { name: "visual_puzzles", domain: "Perceptual Reasoning", timeLimit: 50 },
+  { name: "matrix_reasoning", domain: "Perceptual Reasoning", timeLimit: 65 },
 ] as const;
 
 export type SubtestName = typeof SUBTESTS[number]["name"];

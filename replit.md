@@ -168,6 +168,12 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * Enhanced error recovery with retry mechanisms and beforeunload warnings
   * Added prominent recovery alerts for interrupted sessions
   * Created keep-alive mechanism for deployment uptime management
+- June 18, 2025: Test configuration and timing improvements:
+  * Fixed progress display showing incorrect "130 questions" for all test types
+  * Updated progress calculation to use proper test lengths from intake form
+  * Progress now correctly shows: Very Short (25), Short (48), Extended (78), Full (130), Clinical (156)
+  * Added 5 seconds to all question timers to account for processing/submission delays
+  * Timer adjustments: Processing Speed (15→20s, 12→17s), Verbal (30→35s), Working Memory (30→35s, 60→65s, 120→125s), Perceptual Reasoning (45→50s, 60→65s, 90→95s)
 
 ## How Background Information Affects Assessment
 
