@@ -179,6 +179,9 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * New scoring: 0-4s (Superior), 5-8s (Above Average), 9-12s (Average), 13-16s (Below Average), 17+s (Low)
   * Harder questions get additional time allowances to ensure fair scoring regardless of difficulty variation
   * This accounts for 1s loading + 5s submission processing delays, making scoring realistic for digital format
+  * Fixed "question2.slice is not a function" error in concept extraction for longer tests
+  * Implemented immediate timer stop on submission with visual feedback showing exact response time
+  * Timer now displays "Final Time: XX:XX ⏸" when stopped, ensuring accurate timing capture before processing delays
 
 ## How Background Information Affects Assessment
 

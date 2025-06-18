@@ -290,7 +290,11 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             </div>
             <div className="flex items-center space-x-4">
               {currentQuestion && startTime && (
-                <Timer startTime={startTime} timeLimit={currentSubtest?.timeLimit || 60} />
+                <Timer 
+                  startTime={startTime} 
+                  timeLimit={currentSubtest?.timeLimit || 60} 
+                  stopTime={submissionTime}
+                />
               )}
               <div className="text-sm">
                 <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">

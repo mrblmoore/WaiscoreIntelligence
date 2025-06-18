@@ -49,6 +49,22 @@ export default function Timer({ startTime, timeLimit, stopTime, onTimeUp }: Time
 
   const formatTime = (time: number) => time.toString().padStart(2, '0');
 
+  if (isStopped) {
+    // Show final time when stopped
+    const finalMinutes = Math.floor(timeElapsed / 60);
+    const finalSeconds = timeElapsed % 60;
+    
+    return (
+      <div className="flex items-center space-x-2">
+        <Clock className="h-4 w-4 text-green-600" />
+        <span className="text-sm text-slate-600">Final Time:</span>
+        <Badge variant="outline" className="font-mono bg-green-50 text-green-700 border-green-200">
+          {formatTime(finalMinutes)}:{formatTime(finalSeconds)} ⏸
+        </Badge>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center space-x-2">
       <Clock className={`h-4 w-4 ${isWarning ? 'text-orange-500' : 'text-slate-500'}`} />
