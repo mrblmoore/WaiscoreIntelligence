@@ -174,6 +174,9 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * Progress now correctly shows: Very Short (25), Short (48), Extended (78), Full (130), Clinical (156)
   * Added 5 seconds to all question timers to account for processing/submission delays
   * Timer adjustments: Processing Speed (15→20s, 12→17s), Verbal (30→35s), Working Memory (30→35s, 60→65s, 120→125s), Perceptual Reasoning (45→50s, 60→65s, 90→95s)
+  * Adjusted Processing Speed scoring thresholds for web-based format by subtracting 6 seconds from recorded times
+  * New scoring: 0-4s (Superior), 5-8s (Above Average), 9-12s (Average), 13-16s (Below Average), 17+s (Low)
+  * This accounts for 1s loading + 5s submission processing delays, making scoring realistic for digital format
 
 ## How Background Information Affects Assessment
 

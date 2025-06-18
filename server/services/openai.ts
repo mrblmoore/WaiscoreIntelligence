@@ -203,11 +203,27 @@ CRITICAL ANSWER VALIDATION RULES:
 
 Return response in JSON format with: rawScore (0-4), scaledScore (1-19), percentile, analysis, strengths, weaknesses, culturalConsiderations, and confidenceLevel.`;
 
+  // Adjust timing for web-based format technical delays
+  let adjustedTimeSpent = timeSpent;
+  if (subtest === "symbol_search" || subtest === "coding") {
+    // Subtract 6 seconds to account for: 1s loading + 5s submission processing
+    adjustedTimeSpent = Math.max(1, timeSpent - 6);
+  }
+
   const userPrompt = `
 Question: ${JSON.stringify(question)}
 User Response: "${response.trim()}"
-Time Spent: ${timeSpent} seconds
+Time Spent: ${adjustedTimeSpent} seconds (adjusted for web-based format)
+Original Time: ${timeSpent} seconds
 Subtest: ${subtest}
+
+PROCESSING SPEED SCORING ADJUSTMENTS FOR WEB FORMAT:
+For Symbol Search and Coding subtests, use these adjusted thresholds:
+- 0-4 seconds (adjusted): Score 4 (Superior - 99th percentile)
+- 5-8 seconds (adjusted): Score 3 (Above Average - 84th percentile)  
+- 9-12 seconds (adjusted): Score 2 (Average - 50th percentile)
+- 13-16 seconds (adjusted): Score 1 (Below Average - 16th percentile)
+- 17+ seconds (adjusted): Score 0 (Significantly Below Average)
 
 ANSWER NORMALIZATION INSTRUCTIONS:
 - Remove all extra whitespace and normalize formatting before evaluation
@@ -216,7 +232,7 @@ ANSWER NORMALIZATION INSTRUCTIONS:
 - Focus on conceptual understanding rather than exact formatting
 - Apply cultural sensitivity in evaluation standards
 
-Please provide a comprehensive evaluation.`;
+Please provide a comprehensive evaluation using the adjusted timing for Processing Speed subtests.`;
 
   try {
     const aiResponse = await openai.chat.completions.create({
