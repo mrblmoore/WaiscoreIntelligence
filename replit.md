@@ -175,7 +175,9 @@ The system implements 13 comprehensive subtests across 4 cognitive domains:
   * Added 5 seconds to all question timers to account for processing/submission delays
   * Timer adjustments: Processing Speed (15→20s, 12→17s), Verbal (30→35s), Working Memory (30→35s, 60→65s, 120→125s), Perceptual Reasoning (45→50s, 60→65s, 90→95s)
   * Adjusted Processing Speed scoring thresholds for web-based format by subtracting 6 seconds from recorded times
+  * Implemented complexity-aware scoring with dynamic bonuses: Symbol Search (+0 to +2s), Coding (+0 to +3s)
   * New scoring: 0-4s (Superior), 5-8s (Above Average), 9-12s (Average), 13-16s (Below Average), 17+s (Low)
+  * Harder questions get additional time allowances to ensure fair scoring regardless of difficulty variation
   * This accounts for 1s loading + 5s submission processing delays, making scoring realistic for digital format
 
 ## How Background Information Affects Assessment

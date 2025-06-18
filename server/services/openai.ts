@@ -203,11 +203,38 @@ CRITICAL ANSWER VALIDATION RULES:
 
 Return response in JSON format with: rawScore (0-4), scaledScore (1-19), percentile, analysis, strengths, weaknesses, culturalConsiderations, and confidenceLevel.`;
 
-  // Adjust timing for web-based format technical delays
+  // Adjust timing for web-based format technical delays and question complexity
   let adjustedTimeSpent = timeSpent;
+  let complexityBonus = 0;
+  
   if (subtest === "symbol_search" || subtest === "coding") {
     // Subtract 6 seconds to account for: 1s loading + 5s submission processing
     adjustedTimeSpent = Math.max(1, timeSpent - 6);
+    
+    // Add complexity adjustments based on question difficulty
+    const questionText = JSON.stringify(question).toLowerCase();
+    
+    if (subtest === "symbol_search") {
+      // Symbol Search complexity factors
+      const symbolCount = (questionText.match(/[★◊●△□○▲◆☆♦♠♣♥⬢⬡◯◐]/g) || []).length;
+      const searchArraySize = symbolCount - 2; // Subtract 2 target symbols
+      
+      if (searchArraySize >= 7) complexityBonus = 2; // Large search array
+      else if (searchArraySize >= 6) complexityBonus = 1; // Medium search array
+      // 5 symbols or less = no bonus (baseline)
+      
+    } else if (subtest === "coding") {
+      // Coding complexity factors
+      const hasLongSequence = questionText.includes('"') && questionText.match(/"[a-e]{4,}"/i);
+      const hasComplexKey = (questionText.match(/[a-e]=/gi) || []).length >= 5;
+      
+      if (hasLongSequence && hasComplexKey) complexityBonus = 3; // Long sequence + full alphabet
+      else if (hasLongSequence) complexityBonus = 2; // Long sequence
+      else if (hasComplexKey) complexityBonus = 1; // Complex key
+    }
+    
+    // Apply complexity bonus (more time allowed for harder questions)
+    adjustedTimeSpent = Math.max(1, adjustedTimeSpent - complexityBonus);
   }
 
   const userPrompt = `
@@ -224,6 +251,12 @@ For Symbol Search and Coding subtests, use these adjusted thresholds:
 - 9-12 seconds (adjusted): Score 2 (Average - 50th percentile)
 - 13-16 seconds (adjusted): Score 1 (Below Average - 16th percentile)
 - 17+ seconds (adjusted): Score 0 (Significantly Below Average)
+
+COMPLEXITY ADJUSTMENTS APPLIED:
+- Time has been adjusted for technical delays (6 seconds subtracted)
+- Additional complexity bonus applied: ${complexityBonus} seconds
+- Harder questions (more symbols, longer sequences) get more time allowance
+- This ensures fair scoring regardless of question difficulty variation
 
 ANSWER NORMALIZATION INSTRUCTIONS:
 - Remove all extra whitespace and normalize formatting before evaluation
