@@ -41,7 +41,7 @@ export default function Timer({ startTime, timeLimit, stopTime, onTimeUp }: Time
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [startTime, timeLimit, onTimeUp]);
+  }, [startTime, timeLimit, stopTime, onTimeUp]);
 
   const timeRemaining = Math.max(0, timeLimit - timeElapsed);
   const minutes = Math.floor(timeRemaining / 60);
@@ -50,17 +50,11 @@ export default function Timer({ startTime, timeLimit, stopTime, onTimeUp }: Time
   const formatTime = (time: number) => time.toString().padStart(2, '0');
 
   if (isStopped) {
-    // Show final time when stopped
-    const finalMinutes = Math.floor(timeElapsed / 60);
-    const finalSeconds = timeElapsed % 60;
-    
+    // Timer stopped - show nothing or just stopped state
     return (
       <div className="flex items-center space-x-2">
-        <Clock className="h-4 w-4 text-green-600" />
-        <span className="text-sm text-slate-600">Final Time:</span>
-        <Badge variant="outline" className="font-mono bg-green-50 text-green-700 border-green-200">
-          {formatTime(finalMinutes)}:{formatTime(finalSeconds)} ⏸
-        </Badge>
+        <Clock className="h-4 w-4 text-slate-400" />
+        <span className="text-sm text-slate-400">Timer Stopped</span>
       </div>
     );
   }
