@@ -152,7 +152,8 @@ export default function Assessment() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Brain className="text-clinical-blue text-2xl" />
-              <h1 className="text-xl font-semibold text-slate-900">WAIS-IV Cognitive Assessment</h1>
+              <h1 className="text-xl font-semibold text-slate-900">myIQlabs</h1>
+              <span className="text-sm text-slate-500">Professional Cognitive Assessment</span>
             </div>
             <div className="flex items-center space-x-4">
               {currentSessionId && (
