@@ -243,7 +243,7 @@ export class AssessmentService {
     }
     
     // Ensure we always return suggestions
-    return careerSuggestions.length > 0 ? [...new Set(careerSuggestions)] : ["Balanced cognitive profile suitable for diverse career paths"];
+    return careerSuggestions.length > 0 ? Array.from(new Set(careerSuggestions)) : ["Balanced cognitive profile suitable for diverse career paths"];
   }
 
   static generateCognitiveFlags(subtestScores: Record<string, any>): any {

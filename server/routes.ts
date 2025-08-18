@@ -4,8 +4,37 @@ import { storage } from "./storage";
 import { participantInfoSchema, SUBTESTS } from "@shared/schema";
 import { AssessmentService } from "./services/assessment";
 import { nanoid } from "nanoid";
+import session from "express-session";
+import { authRouter } from "./auth";
+import MemoryStore from "memorystore";
+
+declare module "express-session" {
+  interface SessionData {
+    userId?: string | number;
+    isGuest?: boolean;
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Session middleware
+  const SessionStore = MemoryStore(session);
+  app.use(session({
+    store: new SessionStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    }),
+    secret: process.env.SESSION_SECRET || 'fallback-session-secret-myiqlabs',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: false, // set to true in production with HTTPS
+      httpOnly: true,
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    }
+  }));
+
+  // Auth routes
+  app.use("/api/auth", authRouter);
   
   // Create new assessment session
   app.post("/api/assessment/start", async (req, res) => {
@@ -13,8 +42,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const participantInfo = participantInfoSchema.parse(req.body);
       const sessionId = nanoid();
 
+      // Add user ID to assessment session if authenticated
+      const userId = req.session.userId;
+      
       const session = await storage.createAssessmentSession({
         sessionId,
+        userId: typeof userId === 'number' ? userId : undefined,
         participantInfo,
         currentSubtest: SUBTESTS[0].name,
         currentQuestionIndex: 0,

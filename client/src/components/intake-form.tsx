@@ -23,16 +23,44 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
     defaultValues: {
       age: 18,
       education: "high_school",
+      occupation: "",
       nativeLanguages: "",
       culturalBackground: "",
       conditions: {
         none: false,
         adhd: false,
-        dyslexia: false,
+        asd: false,
         anxiety: false,
+        tbi: false,
+        dyslexia: false,
+        epilepsy: false,
         other: false,
       },
       otherConditions: "",
+      learningHistory: {
+        giftedProgram: false,
+        iep: false,
+        previousTesting: false,
+      },
+      workstyle: {
+        teamwork: "mixed",
+        thinking: "mixed",
+        approach: "mixed",
+      },
+      lifestyle: {
+        sleepQuality: "good",
+        sleepHours: 7,
+        substances: {
+          none: false,
+          stimulants: false,
+          antidepressants: false,
+          sleep_meds: false,
+          other: false,
+        },
+        substanceDetails: "",
+        exercise: "weekly",
+        diet: "good",
+      },
       testLength: "full",
     },
   });
@@ -52,51 +80,75 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Basic Demographics */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium text-slate-900">Basic Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="age"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Age</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="18"
+                          max="100"
+                          placeholder="Enter your age"
+                          {...field}
+                          value={field.value || ""}
+                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : 18)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="education"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Highest Education Completed</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select education level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="less_than_high_school">Less than High School</SelectItem>
+                          <SelectItem value="high_school">High School/GED</SelectItem>
+                          <SelectItem value="some_college">Some College</SelectItem>
+                          <SelectItem value="associates">Associate's Degree</SelectItem>
+                          <SelectItem value="bachelors">Bachelor's Degree</SelectItem>
+                          <SelectItem value="masters">Master's Degree</SelectItem>
+                          <SelectItem value="doctorate">Doctoral Degree</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
-                name="age"
+                name="occupation"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Age</FormLabel>
+                    <FormLabel>Occupation or Field of Study</FormLabel>
                     <FormControl>
                       <Input
-                        type="number"
-                        min="18"
-                        max="100"
-                        placeholder="Enter your age"
+                        placeholder="e.g., Software Engineer, Teacher, Student (Biology), etc."
                         {...field}
-                        value={field.value || ""}
-                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : 18)}
                       />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="education"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Highest Education Completed</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select education level" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="less_than_high_school">Less than High School</SelectItem>
-                        <SelectItem value="high_school">High School/GED</SelectItem>
-                        <SelectItem value="some_college">Some College</SelectItem>
-                        <SelectItem value="associates">Associate's Degree</SelectItem>
-                        <SelectItem value="bachelors">Bachelor's Degree</SelectItem>
-                        <SelectItem value="masters">Master's Degree</SelectItem>
-                        <SelectItem value="doctorate">Doctoral Degree</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <p className="text-xs text-slate-500">
+                      Helps provide profession-aligned advice and contextualize cognitive patterns
+                    </p>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -218,8 +270,11 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
                     {[
                       { key: "none" as const, label: "No known learning or cognitive conditions" },
                       { key: "adhd" as const, label: "ADHD" },
+                      { key: "asd" as const, label: "ASD (Autism Spectrum)" },
                       { key: "dyslexia" as const, label: "Dyslexia or Reading Difficulties" },
                       { key: "anxiety" as const, label: "Test Anxiety" },
+                      { key: "tbi" as const, label: "TBI (Traumatic Brain Injury)" },
+                      { key: "epilepsy" as const, label: "Epilepsy" },
                       { key: "other" as const, label: "Other (please specify below)" },
                     ].map((condition) => (
                       <FormField
@@ -265,6 +320,288 @@ export default function IntakeForm({ onSubmit, isLoading }: IntakeFormProps) {
                 </FormItem>
               )}
             />
+
+            {/* Learning History Section */}
+            <div className="space-y-4 pt-6 border-t border-slate-200">
+              <h3 className="text-lg font-medium text-slate-900">Learning History</h3>
+              <FormField
+                control={form.control}
+                name="learningHistory"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Educational Background</FormLabel>
+                    <div className="space-y-3">
+                      {[
+                        { key: "giftedProgram" as const, label: "Been in gifted/talented programs" },
+                        { key: "iep" as const, label: "Had an IEP or diagnosed learning disability" },
+                        { key: "previousTesting" as const, label: "Been cognitively tested before" },
+                      ].map((item) => (
+                        <FormField
+                          key={item.key}
+                          control={form.control}
+                          name={`learningHistory.${item.key}`}
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel className="text-sm font-normal">
+                                  {item.label}
+                                </FormLabel>
+                              </div>
+                            </FormItem>
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {/* Workstyle Preferences Section */}
+            <div className="space-y-4 pt-6 border-t border-slate-200">
+              <h3 className="text-lg font-medium text-slate-900">Work Style & Preferences</h3>
+              <p className="text-sm text-slate-600">These help map cognitive results to job fit and productivity recommendations</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                  control={form.control}
+                  name="workstyle.teamwork"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Team vs. Independent Work</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select preference" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="independent">Prefer Independent</SelectItem>
+                          <SelectItem value="team">Prefer Team-based</SelectItem>
+                          <SelectItem value="mixed">Both/Mixed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="workstyle.thinking"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Thinking Style</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select style" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="creative">Creative/Innovative</SelectItem>
+                          <SelectItem value="analytical">Analytical/Systematic</SelectItem>
+                          <SelectItem value="mixed">Both/Mixed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="workstyle.approach"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Learning Approach</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select approach" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="hands_on">Hands-on/Practical</SelectItem>
+                          <SelectItem value="abstract">Abstract/Theoretical</SelectItem>
+                          <SelectItem value="mixed">Both/Mixed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Lifestyle Inputs Section */}
+            <div className="space-y-4 pt-6 border-t border-slate-200">
+              <h3 className="text-lg font-medium text-slate-900">Lifestyle & Health Factors</h3>
+              <p className="text-sm text-slate-600">These factors can affect cognitive performance and help provide personalized optimization advice</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="lifestyle.sleepQuality"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sleep Quality</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Rate your sleep" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="excellent">Excellent</SelectItem>
+                          <SelectItem value="good">Good</SelectItem>
+                          <SelectItem value="fair">Fair</SelectItem>
+                          <SelectItem value="poor">Poor</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lifestyle.sleepHours"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Average Sleep Hours</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="3"
+                          max="12"
+                          placeholder="7"
+                          {...field}
+                          value={field.value || ""}
+                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : 7)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lifestyle.exercise"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Exercise Frequency</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="How often do you exercise?" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="daily">Daily</SelectItem>
+                          <SelectItem value="weekly">3-5 times per week</SelectItem>
+                          <SelectItem value="monthly">1-2 times per week</SelectItem>
+                          <SelectItem value="rarely">Rarely</SelectItem>
+                          <SelectItem value="never">Never</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lifestyle.diet"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Overall Diet Quality</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Rate your diet" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="excellent">Excellent (balanced, nutritious)</SelectItem>
+                          <SelectItem value="good">Good</SelectItem>
+                          <SelectItem value="fair">Fair</SelectItem>
+                          <SelectItem value="poor">Poor (processed foods, irregular)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="lifestyle.substances"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Current Medications or Substances (Optional)</FormLabel>
+                    <p className="text-xs text-slate-500">Helps interpret cognitive performance patterns</p>
+                    <div className="space-y-3">
+                      {[
+                        { key: "none" as const, label: "No medications or substances affecting cognition" },
+                        { key: "stimulants" as const, label: "Stimulants (Adderall, caffeine, etc.)" },
+                        { key: "antidepressants" as const, label: "Antidepressants" },
+                        { key: "sleep_meds" as const, label: "Sleep medications" },
+                        { key: "other" as const, label: "Other (specify below)" },
+                      ].map((substance) => (
+                        <FormField
+                          key={substance.key}
+                          control={form.control}
+                          name={`lifestyle.substances.${substance.key}`}
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel className="text-sm font-normal">
+                                  {substance.label}
+                                </FormLabel>
+                              </div>
+                            </FormItem>
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="lifestyle.substanceDetails"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Textarea
+                        rows={2}
+                        placeholder="Please specify medications or substances (optional)"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="pt-6 border-t border-slate-200">
               <Button

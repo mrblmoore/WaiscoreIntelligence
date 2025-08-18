@@ -1,0 +1,106 @@
+  I want you to add these subtests to our application, If any of them are essentially a repeat of something we already test for, make sure it evaluates that it is testing for properly and includes this information in the data overview at the end. 1. Sustained Attention / Vigilance
+
+From: CPT (Continuous Performance Test), TOVA
+
+Why: Differentiates ADHD-like attention profiles from normal cognitive dips.
+
+How to Add: A boring symbol-matching task with rare targets over a long period 5+ minutes.
+
+2. Decision-Making Under Pressure
+
+From: Wisconsin Card Sorting Test, Iowa Gambling Task
+
+Why: Assesses adaptability, inhibition, and prefrontal lobe function.
+
+How to Add: Adaptive logic puzzles with changing rules and time-based consequences.
+
+3. Auditory Discrimination & Working Memory
+
+From: WJ-IV and SB-5 auditory subtests
+
+Why: Evaluates left-hemispheric processing used in reading and verbal learning.
+
+How to Add: Include "repeat the last word you heard in reverse order" with interference words.
+
+4. Cognitive Flexibility / Set Shifting
+
+From: Trail Making Test Part B, Stroop, D-KEFS Sorting
+
+Why: Essential for real-world problem-solving and learning transfer.
+
+How to Add: Tasks that force the user to switch mental sets (e.g., switch from numbers to shapes mid-sequence).
+
+5. Emotional Regulation Bias
+
+From: Emotional Stroop, Theory of Mind tasks
+
+Why: Important for behavioral coaching and interpreting social decision-making.
+
+How to Add: Subtle tests that reveal emotion-driven distractions in reasoning (e.g., facial expression decoding under cognitive load).
+--
+
+I'd also like for us to add an account system. Someone can either create an account and have access to their test scores, or sign in and retake the test every 30 days to see if they are improving or to see their suggestions for what the app recommends to improve.
+
+Or they can press a "guest sign in button" that allows them to continue on and answer the standard questions before the test. 
+
+Also we need to remove any mention of WAIS, Waiscore, Wechsler, so we can avoid copyright infringement. 
+
+
+Also unless it's already mentioned, before the test add these (if it's already in there then keep it as is, but add anything else and include this in how it gives advice in the ened)
+
+Occupation or Field of Study
+
+Allows profession-aligned advice and identifies cognitive strengths used daily
+
+Helps contextualize gaps (e.g., a software engineer weak in arithmetic = concern)
+
+6. Learning History
+
+Ask if they’ve ever:
+
+Been in gifted programs
+
+Had an IEP or diagnosed learning disability
+
+Been tested before
+
+7. Neurodivergence or Conditions (Optional)
+
+ADHD, ASD, anxiety, TBI, dyslexia, or epilepsy
+
+Can help tailor scoring advice and recognize pattern-based compensation
+
+8. Workstyle Preference
+
+Independent vs. team
+
+Creative vs. analytical
+
+Hands-on vs. abstract
+
+You’ll use this to map cognitive results to job fit, productivity recommendations, and learning strategies.
+
+🧠 Lifestyle Inputs (for Cognitive Optimization Advice)
+
+These help post-test advice feel like executive coaching:
+
+9. Sleep Quality & Schedule
+
+Sleep affects working memory, attention, and processing speed
+
+Bad scores in these areas might reflect sleep, not ability
+
+10. Substance Use or Medications
+
+Particularly stimulants (Adderall, caffeine), antidepressants, antipsychotics, or sleep meds
+
+Used to flag abnormal scores
+
+11. Diet & Exercise Routine
+
+Strong link to brain function and processing speed
+
+Allows advice like “focus on omega-3s, improve cardio, etc.”
+
+
+Also make sure to optimize the site for mobile users as well to have a good experience.

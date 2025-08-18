@@ -201,7 +201,7 @@ This tests:
 Avoid: Multiple choice options. Require detailed spatial reasoning explanation.`;
       break;
     case "matrix_reasoning":
-      userPrompt = `Generate a WAIS-IV style matrix reasoning problem:
+      userPrompt = `Generate a cognitive matrix reasoning problem:
 
 TASK FORMAT:
 1. Present a 2x2 or 3x3 matrix using symbols, patterns, or relationships
@@ -220,6 +220,106 @@ This tests:
 - Logical thinking and explanation ability
 
 Avoid: Multiple choice answers. Require description of pattern and reasoning.`;
+      break;
+    case "sustained_attention":
+      userPrompt = `Generate a sustained attention/vigilance task:
+
+TASK FORMAT:
+1. Present a long sequence of symbols or letters with rare target items
+2. Ask participant to identify when they see specific targets
+3. This is a 5-minute endurance task testing focus maintenance
+
+EXAMPLE:
+"You will see a sequence of letters. Respond 'TARGET' whenever you see the letter 'X' appear.
+Stay focused for the full sequence: A B C D X M N O P X Q R S T..."
+
+This tests:
+- Sustained attention over time
+- Vigilance and alertness maintenance
+- ADHD-related attention patterns
+
+Continue for 5+ minutes with sparse targets to test attention endurance.`;
+      break;
+    case "decision_making":
+      userPrompt = `Generate a decision-making under pressure task:
+
+TASK FORMAT:
+1. Present a scenario requiring adaptive problem-solving with changing rules
+2. Add time pressure and consequences for decisions
+3. Test flexibility when rules change mid-task
+
+EXAMPLE:
+"You're managing resources with changing priorities. Initially: Save as much as possible.
+After 3 decisions, NEW RULE: Speed is more important than savings.
+Make quick decisions as conditions change."
+
+This tests:
+- Executive function and adaptability
+- Decision-making under pressure
+- Prefrontal lobe function and inhibition
+
+Include rule changes and time constraints.`;
+      break;
+    case "auditory_discrimination":
+      userPrompt = `Generate an auditory discrimination and working memory task:
+
+TASK FORMAT:
+1. Present sequences of spoken words or sounds (described in text)
+2. Ask for recall in reverse order with interference
+3. Test auditory processing and left-hemisphere function
+
+EXAMPLE:
+"Listen to this sequence: CAR - TREE - MOON - BOOK
+Now repeat the LAST WORD you heard, then work backwards.
+(Interference: Think of a color while doing this)"
+
+This tests:
+- Auditory working memory
+- Left-hemispheric processing
+- Reading and verbal learning foundations
+
+Focus on reverse recall with interference.`;
+      break;
+    case "cognitive_flexibility":
+      userPrompt = `Generate a cognitive flexibility/set-shifting task:
+
+TASK FORMAT:
+1. Start with one mental rule or pattern
+2. Switch to a completely different rule mid-task
+3. Test ability to shift mental sets quickly
+
+EXAMPLE:
+"Start: Arrange by NUMBER: 3, 7, 12, 18...
+SWITCH NOW: Arrange by COLOR: Red, Blue, Green, Yellow...
+Continue switching between number and color sorting."
+
+This tests:
+- Mental set shifting abilities
+- Cognitive flexibility for problem-solving
+- Real-world adaptation skills
+
+Force multiple rule changes during the task.`;
+      break;
+    case "emotional_regulation":
+      userPrompt = `Generate an emotional regulation bias task:
+
+TASK FORMAT:
+1. Present reasoning problems with emotional distractors
+2. Include facial expressions or emotional content
+3. Test how emotion affects cognitive performance
+
+EXAMPLE:
+"Solve this logic problem while looking at these emotional faces:
+😠 😢 😊 
+If A > B and B > C, then A > C. 
+How do the emotional expressions affect your reasoning?"
+
+This tests:
+- Emotional interference in cognition
+- Social decision-making patterns
+- Emotional regulation during cognitive tasks
+
+Include subtle emotional biases in reasoning tasks.`;
       break;
   }
 

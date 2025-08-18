@@ -10,6 +10,7 @@ import TestInterface from "@/components/test-interface";
 import ResultsDisplay from "@/components/results-display";
 import SessionRecovery from "@/components/session-recovery";
 import TutorialModal from "@/components/tutorial-modal";
+import UserHeader from "@/components/user-header";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -146,21 +147,21 @@ export default function Assessment() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
+      {/* User Header */}
+      <UserHeader />
+
+      {/* Assessment Controls */}
+      <div className="bg-white border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Brain className="text-clinical-blue text-2xl" />
-              <h1 className="text-xl font-semibold text-slate-900">myIQlabs</h1>
-              <span className="text-sm text-slate-500">Professional Cognitive Assessment</span>
-            </div>
             <div className="flex items-center space-x-4">
               {currentSessionId && (
                 <div className="text-sm text-slate-600">
                   Session #{currentSessionId.slice(-6)}
                 </div>
               )}
+            </div>
+            <div className="flex items-center space-x-4">
               {currentSessionId && (
                 <Button
                   variant="outline"
@@ -172,13 +173,10 @@ export default function Assessment() {
                   <span>Restart</span>
                 </Button>
               )}
-              <Button variant="ghost" size="sm">
-                <Settings className="h-4 w-4" />
-              </Button>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-6 py-8">
@@ -273,7 +271,7 @@ export default function Assessment() {
             <div>
               <h4 className="font-semibold text-slate-900 mb-3">Assessment Information</h4>
               <ul className="space-y-2 text-sm text-slate-600">
-                <li>• Based on WAIS-IV principles</li>
+                <li>• Advanced cognitive assessment</li>
                 <li>• AI-enhanced evaluation</li>
                 <li>• Cultural bias considerations</li>
                 <li>• Professional interpretation</li>
@@ -299,7 +297,7 @@ export default function Assessment() {
             </div>
           </div>
           <div className="border-t border-slate-200 mt-8 pt-8 text-center text-sm text-slate-500">
-            <p>© 2024 WAIS-IV Cognitive Assessment System. Developed with OpenAI integration for enhanced psychometric evaluation.</p>
+            <p>© 2024 myIQlabs.com - Professional Cognitive Assessment Platform. Advanced AI-powered psychometric evaluation system.</p>
           </div>
         </div>
       </footer>

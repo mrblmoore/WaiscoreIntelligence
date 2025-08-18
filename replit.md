@@ -1,7 +1,16 @@
 # myIQlabs - Professional Cognitive Assessment Platform
 
 ## Overview  
-myIQlabs (myIQlabs.com) is a comprehensive full-stack WAIS-IV-style cognitive assessment system. Its main purpose is to provide professional-grade clinical analysis using AI-powered question generation. Key capabilities include generating culturally sensitive questions across 13 cognitive subtests, offering detailed IQ analysis, learning style inference, career mapping, clinical pattern recognition, and personalized cognitive development recommendations. The system aims to match the analytical depth of professional psychological assessments with cross-domain synthesis, behavioral pattern detection, and diagnostic insights.
+myIQlabs (myIQlabs.com) is a comprehensive full-stack professional cognitive assessment system. Its main purpose is to provide professional-grade clinical analysis using AI-powered question generation. Key capabilities include generating culturally sensitive questions across 18 advanced cognitive subtests (expanded beyond traditional frameworks), offering detailed IQ analysis, learning style inference, career mapping, clinical pattern recognition, and personalized cognitive development recommendations. The system features user authentication with progress tracking, comprehensive intake forms with lifestyle/workstyle questions, mobile-responsive design, and personalized recommendations. The platform aims to match the analytical depth of professional psychological assessments with cross-domain synthesis, behavioral pattern detection, and diagnostic insights.
+
+## Recent Major Updates (January 2025)
+- **Complete User Authentication System**: Added login/registration with guest access, 30-day testing limits for registered users, progress tracking
+- **Comprehensive Intake Form Enhancement**: Added occupation, learning history, workstyle preferences, lifestyle factors (sleep, exercise, diet, medications)
+- **Expanded Subtest Battery**: Added 5 new advanced cognitive subtests (Sustained Attention, Decision Making, Auditory Discrimination, Cognitive Flexibility, Emotional Regulation)
+- **Mobile-Responsive Design**: Enhanced UI with professional header, user management dropdown, account status indicators
+- **Database Integration**: Full PostgreSQL implementation with user accounts, session tracking, enhanced participant information storage
+- **Session Management**: Express session-based authentication with memory store, secure user state management
+- **Brand Evolution**: Removed WAIS references, expanded beyond traditional frameworks to create comprehensive commercial assessment platform
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -19,10 +28,10 @@ The system utilizes a **PostgreSQL database** for persistent data storage, manag
 
 ### Key Components
 The assessment flow involves an **Intake Form**, a dynamic **Test Interface** with OpenAI-generated questions, and a **Results Display** providing comprehensive scoring and clinical interpretation.
-The system implements 13 WAIS-IV subtests across Verbal Comprehension, Perceptual Reasoning, Working Memory, and Processing Speed domains, including: Vocabulary, Similarities, Comprehension, Logic Sequences, Pattern Completion, Visual Puzzles, Matrix Reasoning, Figure Weights, Arithmetic, Digit Span, Letter-Number Sequencing, Symbol Search, and Coding.
+The system implements 18 advanced cognitive subtests across expanded domains including Verbal Comprehension, Perceptual Reasoning, Working Memory, Processing Speed, Attention & Vigilance, Executive Function, Auditory Processing, and Social Cognition. Subtests include: Vocabulary, Similarities, Comprehension, Logic Sequences, Pattern Completion, Visual Puzzles, Matrix Reasoning, Figure Weights, Arithmetic, Digit Span, Letter-Number Sequencing, Symbol Search, Coding, Sustained Attention, Decision Making, Auditory Discrimination, Cognitive Flexibility, and Emotional Regulation.
 
 ### Enhanced AI-Powered Assessment
-The system incorporates an enhanced 0-4 point scoring rubric, context-aware question generation across 10 subtests and processing speed tasks, advanced natural language evaluation for response scoring, and comprehensive clinical interpretation including learning style inference and career mapping. It features bias-aware evaluation considering cultural and educational backgrounds, multiple test configurations (Very Short, Short-Form, Full, Clinical), and personalized cognitive development recommendations.
+The system incorporates an enhanced 0-4 point scoring rubric, context-aware question generation across 18 advanced cognitive subtests including processing speed tasks, advanced natural language evaluation for response scoring, and comprehensive clinical interpretation including learning style inference and career mapping. It features bias-aware evaluation considering cultural and educational backgrounds, multiple test configurations (Very Short, Short-Form, Extended, Full, Clinical), personalized cognitive development recommendations, and lifestyle optimization advice based on comprehensive intake data.
 
 ### UI Components
 Key UI components include a real-time **Timer Component**, visual **Progress Tracking**, **Responsive Design**, and **Accessibility Features** (ARIA labels, keyboard navigation).

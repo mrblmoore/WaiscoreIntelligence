@@ -5,12 +5,17 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  isGuest: boolean("is_guest").default(false),
+  lastTestDate: timestamp("last_test_date"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const assessmentSessions = pgTable("assessment_sessions", {
   id: serial("id").primaryKey(),
   sessionId: text("session_id").notNull().unique(),
+  userId: integer("user_id").references(() => users.id),
   participantInfo: jsonb("participant_info").notNull(),
   currentSubtest: text("current_subtest"),
   currentQuestionIndex: integer("current_question_index").default(0),
@@ -45,16 +50,44 @@ export const participantInfoSchema = z.object({
     "masters",
     "doctorate"
   ]),
+  occupation: z.string().min(1),
   nativeLanguages: z.string().min(1),
   culturalBackground: z.string().optional(),
   conditions: z.object({
     none: z.boolean().default(false),
     adhd: z.boolean().default(false),
-    dyslexia: z.boolean().default(false),
+    asd: z.boolean().default(false),
     anxiety: z.boolean().default(false),
+    tbi: z.boolean().default(false),
+    dyslexia: z.boolean().default(false),
+    epilepsy: z.boolean().default(false),
     other: z.boolean().default(false),
   }),
   otherConditions: z.string().optional(),
+  learningHistory: z.object({
+    giftedProgram: z.boolean().default(false),
+    iep: z.boolean().default(false),
+    previousTesting: z.boolean().default(false),
+  }),
+  workstyle: z.object({
+    teamwork: z.enum(["independent", "team", "mixed"]),
+    thinking: z.enum(["creative", "analytical", "mixed"]),
+    approach: z.enum(["hands_on", "abstract", "mixed"]),
+  }),
+  lifestyle: z.object({
+    sleepQuality: z.enum(["excellent", "good", "fair", "poor"]),
+    sleepHours: z.number().min(3).max(12),
+    substances: z.object({
+      none: z.boolean().default(false),
+      stimulants: z.boolean().default(false),
+      antidepressants: z.boolean().default(false),
+      sleep_meds: z.boolean().default(false),
+      other: z.boolean().default(false),
+    }),
+    substanceDetails: z.string().optional(),
+    exercise: z.enum(["daily", "weekly", "monthly", "rarely", "never"]),
+    diet: z.enum(["excellent", "good", "fair", "poor"]),
+  }),
   testLength: z.enum(["very_short", "short", "extended", "full", "clinical"]).default("full"),
 });
 
@@ -114,7 +147,20 @@ export const insertQuestionSchema = createInsertSchema(questions).omit({
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
+  email: true,
   password: true,
+  isGuest: true,
+});
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export const registerSchema = z.object({
+  username: z.string().min(3).max(50),
+  email: z.string().email(),
+  password: z.string().min(6),
 });
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>;
@@ -139,6 +185,12 @@ export const SUBTESTS = [
   { name: "coding", domain: "Processing Speed", timeLimit: 17 },
   { name: "visual_puzzles", domain: "Perceptual Reasoning", timeLimit: 50 },
   { name: "matrix_reasoning", domain: "Perceptual Reasoning", timeLimit: 65 },
+  // New advanced subtests
+  { name: "sustained_attention", domain: "Attention & Vigilance", timeLimit: 300 }, // 5 minutes
+  { name: "decision_making", domain: "Executive Function", timeLimit: 120 },
+  { name: "auditory_discrimination", domain: "Auditory Processing", timeLimit: 45 },
+  { name: "cognitive_flexibility", domain: "Executive Function", timeLimit: 90 },
+  { name: "emotional_regulation", domain: "Social Cognition", timeLimit: 60 },
 ] as const;
 
 export type SubtestName = typeof SUBTESTS[number]["name"];
