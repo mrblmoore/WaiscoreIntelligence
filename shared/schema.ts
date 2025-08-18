@@ -101,7 +101,7 @@ export const TEST_CONFIGURATIONS = {
     questionsPerSubtest: 5
   },
   short: { 
-    name: "Short-Form WAIS", 
+    name: "Short-Form Assessment", 
     questions: 48, 
     reliability: "Moderate (~±7 IQ pts)", 
     useCase: "Educational/career assessment",
@@ -117,19 +117,19 @@ export const TEST_CONFIGURATIONS = {
     questionsPerSubtest: 6
   },
   full: { 
-    name: "Full Test", 
-    questions: 130, 
+    name: "Full Assessment", 
+    questions: 180, 
     reliability: "High (~±5 IQ pts)", 
     useCase: "High-fidelity profiling",
-    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning", "sustained_attention", "decision_making", "auditory_discrimination", "cognitive_flexibility", "emotional_regulation"],
     questionsPerSubtest: 10
   },
   clinical: { 
     name: "Clinical Gold Standard", 
-    questions: 156, 
+    questions: 216, 
     reliability: "Very high (±3 IQ pts)", 
-    useCase: "Legal, diagnostic, Mensa-level",
-    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning"],
+    useCase: "Legal, diagnostic, professional",
+    subtests: ["vocabulary", "similarities", "comprehension", "arithmetic", "digit_span", "letter_number_sequencing", "logic_sequences", "pattern_completion", "figure_weights", "symbol_search", "coding", "visual_puzzles", "matrix_reasoning", "sustained_attention", "decision_making", "auditory_discrimination", "cognitive_flexibility", "emotional_regulation"],
     questionsPerSubtest: 12
   }
 } as const;

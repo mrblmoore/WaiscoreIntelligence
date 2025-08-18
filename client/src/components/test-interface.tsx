@@ -248,25 +248,42 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   }
 
   const currentSubtest = SUBTESTS.find(s => s.name === session.currentSubtest);
-  const currentSubtestIndex = SUBTESTS.findIndex(s => s.name === session.currentSubtest);
   
-  // Get test configuration for progress calculation with correct question counts
+  // Get test configuration first to use correct subtest mapping
   const testConfig = session.participantInfo?.testLength || session.participantInfo?.testConfiguration || 'full';
+  const { TEST_CONFIGURATIONS } = require('@shared/schema');
+  const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS] || TEST_CONFIGURATIONS.full;
   
-  // Use correct configurations that match schema exactly
-  const configOptions = {
-    very_short: { questionsPerSubtest: 5, questions: 25, subtests: 5 },
-    short: { questionsPerSubtest: 6, questions: 48, subtests: 8 },
-    extended: { questionsPerSubtest: 6, questions: 78, subtests: 13 },
-    full: { questionsPerSubtest: 10, questions: 130, subtests: 13 },
-    clinical: { questionsPerSubtest: 12, questions: 156, subtests: 13 }
-  };
-  const config = configOptions[testConfig as keyof typeof configOptions] || configOptions.full;
+  // Calculate current subtest index based on configured subtests, not all subtests
+  const currentSubtestIndex = config.subtests.findIndex((subtestName: string) => subtestName === session.currentSubtest);
+
   
   const questionsPerSubtest = config.questionsPerSubtest;
   const totalQuestions = config.questions;
-  const questionsCompleted = (currentSubtestIndex * questionsPerSubtest) + (session.currentQuestionIndex || 0);
-  const progress = (questionsCompleted / totalQuestions) * 100;
+  const totalSubtests = config.subtests.length;
+  
+  // Calculate questions completed more accurately
+  // Count only subtests that have been completely finished, plus current subtest progress
+  const completedSubtests = Math.max(0, currentSubtestIndex); // Complete previous subtests in this config
+  const currentSubtestProgress = session.currentQuestionIndex || 0;
+  const questionsCompleted = (completedSubtests * questionsPerSubtest) + currentSubtestProgress;
+  const progress = Math.min(100, (questionsCompleted / totalQuestions) * 100);
+  
+  // Debug logging for question counting
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Question Count Debug:', {
+      testConfig,
+      totalQuestions,
+      questionsPerSubtest,
+      totalSubtests: config.subtests.length,
+      currentSubtest: session.currentSubtest,
+      currentSubtestIndex,
+      currentQuestionIndex: session.currentQuestionIndex,
+      completedSubtests,
+      questionsCompleted,
+      progress: Math.round(progress)
+    });
+  }
   
   // Current subtest progress
   const subtestProgress = ((session.currentQuestionIndex || 0) / questionsPerSubtest) * 100;
@@ -319,9 +336,12 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
             <Progress value={subtestProgress} className="w-full h-2" />
           </div>
           
-          {/* Subtest Navigation */}
+          {/* Subtest Navigation - Only show subtests included in current test configuration */}
           <div className="flex flex-wrap gap-2">
-            {SUBTESTS.map((subtest, index) => {
+            {config.subtests.map((subtestName: string, index: number) => {
+              const subtest = SUBTESTS.find(s => s.name === subtestName);
+              if (!subtest) return null;
+              
               let status = "upcoming";
               if (index < currentSubtestIndex) status = "completed";
               if (index === currentSubtestIndex) status = "current";

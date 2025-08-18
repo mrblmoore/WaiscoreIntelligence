@@ -222,14 +222,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let newQuestionIndex = currentSubtestQuestions.length;
       let isCompleted = false;
 
+      console.log(`Question completion check: ${currentSubtestQuestions.length}/${questionsPerSubtest} for ${session.currentSubtest}`);
+
       if (currentSubtestQuestions.length >= questionsPerSubtest) {
         const availableSubtests = config.subtests;
         const currentIndex = availableSubtests.findIndex(s => s === session.currentSubtest);
+        
+        console.log(`Subtest ${session.currentSubtest} complete. Moving from index ${currentIndex}/${availableSubtests.length - 1}`);
+        
         if (currentIndex < availableSubtests.length - 1) {
           nextSubtest = availableSubtests[currentIndex + 1];
           newQuestionIndex = 0; // Reset question index for new subtest
+          console.log(`Moving to next subtest: ${nextSubtest}`);
         } else {
           isCompleted = true;
+          console.log(`Assessment completed! Total questions: ${questions.length}/${config.questions}`);
         }
       }
 
@@ -240,7 +247,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         completedAt: isCompleted ? new Date() : null,
       });
 
-      res.json({ analysis, isCompleted, nextSubtest });
+      // Additional debug info
+      const finalQuestionCount = questions.length;
+      console.log(`Session updated. Final question count: ${finalQuestionCount}, Expected: ${config.questions}, Completed: ${isCompleted}`);
+
+      res.json({ analysis, isCompleted, nextSubtest, questionCount: finalQuestionCount, expectedQuestions: config.questions });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
