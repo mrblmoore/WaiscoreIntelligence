@@ -11,6 +11,7 @@ myIQlabs (myIQlabs.com) is a comprehensive full-stack professional cognitive ass
 - **Database Integration**: Full PostgreSQL implementation with user accounts, session tracking, enhanced participant information storage
 - **Session Management**: Express session-based authentication with memory store, secure user state management
 - **Brand Evolution**: Removed WAIS references, expanded beyond traditional frameworks to create comprehensive commercial assessment platform
+- **Question Count Accuracy Fix**: Resolved critical bug where delivered question count didn't match selected test length by updating configurations and progress calculations
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

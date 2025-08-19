@@ -12,7 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import Timer from "@/components/timer";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { SUBTESTS } from "@shared/schema";
+import { SUBTESTS, TEST_CONFIGURATIONS } from "@shared/schema";
 
 interface TestInterfaceProps {
   sessionId: string;
@@ -251,7 +251,6 @@ export default function TestInterface({ sessionId, sessionData, onComplete }: Te
   
   // Get test configuration first to use correct subtest mapping
   const testConfig = session.participantInfo?.testLength || session.participantInfo?.testConfiguration || 'full';
-  const { TEST_CONFIGURATIONS } = require('@shared/schema');
   const config = TEST_CONFIGURATIONS[testConfig as keyof typeof TEST_CONFIGURATIONS] || TEST_CONFIGURATIONS.full;
   
   // Calculate current subtest index based on configured subtests, not all subtests
