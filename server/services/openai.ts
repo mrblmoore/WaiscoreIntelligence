@@ -23,6 +23,7 @@ export interface ScoringRequest {
 
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
   const { subtest, difficulty, participantInfo, previousResponses, previousConcepts } = request;
+  const isChild = participantInfo.age < 16;
 
   // Use extracted concepts for better diversity tracking
   const conceptsUsed = previousConcepts && previousConcepts.length > 0 
@@ -32,7 +33,8 @@ export async function generateQuestion(request: QuestionGenerationRequest): Prom
         .map(r => r.questionData.question)
         .join('; ') || 'None';
   
-  const systemPrompt = `You are a licensed clinical psychologist trained in administering WAIS-IV cognitive assessments. Generate a ${subtest} question appropriate for:
+  const assessmentType = isChild ? "WISC-V (child)" : "WAIS-IV (adult)";
+  const systemPrompt = `You are a licensed clinical psychologist trained in administering ${assessmentType} cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
 - Education: ${participantInfo.education}
 - Native Language(s): ${participantInfo.nativeLanguages}
@@ -44,12 +46,13 @@ CRITICAL: AVOID REPEATING CONCEPTS! Previously covered topics/words: ${conceptsU
 - Ensure conceptual diversity, not just different phrasing
 
 The question should be:
-1. Clinically appropriate for WAIS-IV standards - completely open-ended requiring explanation
+1. Clinically appropriate for ${assessmentType} standards - completely open-ended requiring explanation
 2. Culturally sensitive and bias-aware
-3. Difficulty level: ${difficulty}/10
+3. Difficulty level: ${difficulty}/10 ${isChild ? "(adjusted for child development)" : ""}
 4. Text-based (no visual elements)
 5. Unique and distinct from previous questions
 6. NO multiple choice options - all responses must be explanatory and descriptive
+${isChild ? "7. Age-appropriate language and concepts for children aged 6-15" : ""}
 
 CRITICAL: Generate ONLY open-ended questions that require reasoning explanation. NEVER include A/B/C/D options or selection lists.
 
@@ -59,17 +62,43 @@ Return response in JSON format with: question, expectedAnswer, scoringCriteria, 
 
   switch (subtest) {
     case "vocabulary":
-      userPrompt = `Generate a vocabulary definition question with a COMPLETELY NEW WORD that has never been used before in this session. 
-      - Choose from diverse semantic categories: emotions, abstract concepts, technical terms, descriptive adjectives, action verbs, etc.
-      - Avoid any word that shares the same root, meaning, or concept as previously asked words
-      - Ensure the word is appropriate for difficulty level ${difficulty}/10 and cultural context
-      - Examples of good diversity: "melancholy" → "perseverance" → "abrupt" → "contemplate" → "frugal"`;
+    case "child_vocabulary":
+      if (isChild) {
+        userPrompt = `Generate a vocabulary definition question with a COMPLETELY NEW WORD appropriate for children aged ${participantInfo.age}. 
+        - Choose age-appropriate words: animals, school items, emotions, family, everyday activities, etc.
+        - Use simple words that children encounter in school or at home
+        - Avoid any word that shares the same root, meaning, or concept as previously asked words
+        - Examples for children: "brave" → "helpful" → "curious" → "honest" → "patient"`;
+      } else {
+        userPrompt = `Generate a vocabulary definition question with a COMPLETELY NEW WORD that has never been used before in this session. 
+        - Choose from diverse semantic categories: emotions, abstract concepts, technical terms, descriptive adjectives, action verbs, etc.
+        - Avoid any word that shares the same root, meaning, or concept as previously asked words
+        - Ensure the word is appropriate for difficulty level ${difficulty}/10 and cultural context
+        - Examples of good diversity: "melancholy" → "perseverance" → "abrupt" → "contemplate" → "frugal"`;
+      }
       break;
     case "similarities":
-      userPrompt = `Generate a similarities question asking how two concepts are alike. The concepts should be culturally appropriate and test abstract reasoning.`;
+    case "child_similarities":
+      if (isChild) {
+        userPrompt = `Generate a similarities question asking how two things are alike, using concepts familiar to children. 
+        - Use concrete objects, animals, or activities children know: pets, toys, school subjects, family members, etc.
+        - Examples: "How are a cat and a dog the same?" or "How are reading and math the same?"
+        - Keep language simple and age-appropriate`;
+      } else {
+        userPrompt = `Generate a similarities question asking how two concepts are alike. The concepts should be culturally appropriate and test abstract reasoning.`;
+      }
       break;
     case "arithmetic":
-      userPrompt = `Generate an arithmetic word problem that requires mental calculation without paper/calculator. Make it contextually appropriate.`;
+    case "child_arithmetic":
+      if (isChild) {
+        userPrompt = `Generate an age-appropriate math word problem for a ${participantInfo.age}-year-old child.
+        - Use scenarios children understand: toys, candy, playground, pets, school supplies
+        - Problems should be solvable mentally without paper
+        - Adjust difficulty to age level (simple addition/subtraction for younger children, multiplication/division for older)
+        - Example: "Sarah has 8 stickers. She gives 3 to her friend. How many stickers does she have left?"`;
+      } else {
+        userPrompt = `Generate an arithmetic word problem that requires mental calculation without paper/calculator. Make it contextually appropriate.`;
+      }
       break;
     case "digit_span":
       userPrompt = `Generate a digit span sequence for backwards recall. Length should match difficulty level (${Math.max(3, Math.min(8, difficulty))} digits). This should be audio-only - set isAudioOnly to true. Provide clear audio instructions.`;

@@ -93,7 +93,7 @@ export default function UserHeader() {
           <div className="flex items-center space-x-3">
             <Brain className="text-clinical-blue text-2xl" />
             <div>
-              <h1 className="text-xl font-bold text-slate-900">myIQlabs</h1>
+              <h1 className="text-xl font-bold text-slate-900">The Animus Project</h1>
               <p className="text-xs text-slate-500 hidden sm:block">Professional Cognitive Assessment</p>
             </div>
           </div>

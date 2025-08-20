@@ -1,16 +1,22 @@
-# myIQlabs - Professional Cognitive Assessment Platform
+# The Animus Project - Professional Cognitive Assessment Platform
 
 ## Overview  
-myIQlabs (myIQlabs.com) is a comprehensive full-stack professional cognitive assessment system. Its main purpose is to provide professional-grade clinical analysis using AI-powered question generation. Key capabilities include generating culturally sensitive questions across 18 advanced cognitive subtests (expanded beyond traditional frameworks), offering detailed IQ analysis, learning style inference, career mapping, clinical pattern recognition, and personalized cognitive development recommendations. The system features user authentication with progress tracking, comprehensive intake forms with lifestyle/workstyle questions, mobile-responsive design, and personalized recommendations. The platform aims to match the analytical depth of professional psychological assessments with cross-domain synthesis, behavioral pattern detection, and diagnostic insights.
+The Animus Project is a comprehensive full-stack professional cognitive assessment system. Its main purpose is to provide professional-grade clinical analysis using AI-powered question generation. Key capabilities include generating culturally sensitive questions across 18 advanced cognitive subtests (expanded beyond traditional frameworks), offering detailed IQ analysis, learning style inference, career mapping, clinical pattern recognition, and personalized cognitive development recommendations. The system features user authentication with progress tracking, comprehensive intake forms with lifestyle/workstyle questions, mobile-responsive design, and personalized recommendations. The platform aims to match the analytical depth of professional psychological assessments with cross-domain synthesis, behavioral pattern detection, and diagnostic insights.
 
 ## Recent Major Updates (January 2025)
+- **Complete Rebrand to "The Animus Project"**: Updated all branding, UI text, and platform references throughout the application
+- **Multi-Step Intake Wizard**: Replaced single long form with animated 3-step wizard featuring conditional logic and progressive validation
+- **Age-Based Test Variants**: Implemented WISC-V style testing for ages 6-15 and adult WAIS-V variants for 16+, with automatic age-appropriate question routing
+- **OAuth Integration**: Added Google and Facebook social login options alongside existing authentication
+- **Child-Appropriate Assessment**: Developed complete child testing framework with age-specific subtests, scoring norms, and question generation
+- **Enhanced Question Generation**: Updated OpenAI service to generate developmentally appropriate questions for children vs adults
+- **Conditional UI Logic**: Intake wizard hides irrelevant sections (career questions for minors, simplified education options for children)
 - **Complete User Authentication System**: Added login/registration with guest access, 30-day testing limits for registered users, progress tracking
 - **Comprehensive Intake Form Enhancement**: Added occupation, learning history, workstyle preferences, lifestyle factors (sleep, exercise, diet, medications)
 - **Expanded Subtest Battery**: Added 5 new advanced cognitive subtests (Sustained Attention, Decision Making, Auditory Discrimination, Cognitive Flexibility, Emotional Regulation)
 - **Mobile-Responsive Design**: Enhanced UI with professional header, user management dropdown, account status indicators
 - **Database Integration**: Full PostgreSQL implementation with user accounts, session tracking, enhanced participant information storage
 - **Session Management**: Express session-based authentication with memory store, secure user state management
-- **Brand Evolution**: Removed WAIS references, expanded beyond traditional frameworks to create comprehensive commercial assessment platform
 - **Question Count Accuracy Fix**: Resolved critical bug where delivered question count didn't match selected test length by updating configurations and progress calculations
 
 ## User Preferences

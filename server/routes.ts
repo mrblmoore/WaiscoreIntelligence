@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { participantInfoSchema, SUBTESTS } from "@shared/schema";
+import { participantInfoSchema, ADULT_SUBTESTS, CHILD_SUBTESTS } from "@shared/schema";
 import { AssessmentService } from "./services/assessment";
 import { nanoid } from "nanoid";
 import session from "express-session";
@@ -45,11 +45,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add user ID to assessment session if authenticated
       const userId = req.session.userId;
       
+      // Determine test type and starting subtest based on age
+      const isChild = participantInfo.age < 16;
+      const subtests = isChild ? CHILD_SUBTESTS : ADULT_SUBTESTS;
+      
       const session = await storage.createAssessmentSession({
         sessionId,
         userId: typeof userId === 'number' ? userId : undefined,
         participantInfo,
-        currentSubtest: SUBTESTS[0].name,
+        currentSubtest: subtests[0].name,
         currentQuestionIndex: 0,
         subtestResponses: {},
         scores: null,
@@ -314,8 +318,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getQuestionsBySession(sessionId);
       
       // Calculate subtest scores
+      const isChild = (session.participantInfo as any).age < 16;
+      const availableSubtests = isChild ? CHILD_SUBTESTS : ADULT_SUBTESTS;
       const subtestScores: Record<string, any> = {};
-      for (const subtest of SUBTESTS) {
+      for (const subtest of availableSubtests) {
         const subtestQuestions = questions.filter(q => q.subtest === subtest.name);
         const scores = subtestQuestions.map(q => (q.aiAnalysis as any)?.scaledScore || 10).filter(Boolean);
         
@@ -384,8 +390,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getQuestionsBySession(sessionId);
       
       // Calculate scores (same logic as results endpoint)
+      const isChild = (session.participantInfo as any).age < 16;
+      const availableSubtests = isChild ? CHILD_SUBTESTS : ADULT_SUBTESTS;
       const subtestScores: Record<string, any> = {};
-      for (const subtest of SUBTESTS) {
+      for (const subtest of availableSubtests) {
         const subtestQuestions = questions.filter(q => q.subtest === subtest.name);
         const scores = subtestQuestions.map(q => (q.aiAnalysis as any)?.scaledScore || 10).filter(Boolean);
         

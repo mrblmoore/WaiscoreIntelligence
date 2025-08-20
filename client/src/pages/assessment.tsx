@@ -5,7 +5,7 @@ import { Brain, Settings, RefreshCw, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import IntakeForm from "@/components/intake-form";
+import IntakeWizard from "@/components/intake-wizard";
 import TestInterface from "@/components/test-interface";
 import ResultsDisplay from "@/components/results-display";
 import SessionRecovery from "@/components/session-recovery";
@@ -231,7 +231,7 @@ export default function Assessment() {
               </div>
             )}
             
-            <IntakeForm 
+            <IntakeWizard 
               onSubmit={handleStartAssessment}
               isLoading={createSessionMutation.isPending}
             />
@@ -297,7 +297,7 @@ export default function Assessment() {
             </div>
           </div>
           <div className="border-t border-slate-200 mt-8 pt-8 text-center text-sm text-slate-500">
-            <p>© 2024 myIQlabs.com - Professional Cognitive Assessment Platform. Advanced AI-powered psychometric evaluation system.</p>
+            <p>© 2024 The Animus Project - Professional Cognitive Assessment Platform. Advanced AI-powered psychometric evaluation system.</p>
           </div>
         </div>
       </footer>

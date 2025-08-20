@@ -1,9 +1,16 @@
-import { SUBTESTS, type SubtestName, type ParticipantInfo } from "@shared/schema";
+import { 
+  ADULT_SUBTESTS, 
+  CHILD_SUBTESTS, 
+  ALL_SUBTESTS,
+  ADULT_TEST_CONFIGURATIONS, 
+  CHILD_TEST_CONFIGURATIONS,
+  type ParticipantInfo 
+} from "@shared/schema";
 import { generateQuestion, scoreResponse, generateClinicalInterpretation } from "./openai";
 
 export class AssessmentService {
   
-  static calculateDifficultyLevel(subtest: SubtestName, questionIndex: number, previousScores: number[]): number {
+  static calculateDifficultyLevel(subtest: string, questionIndex: number, previousScores: number[]): number {
     // Start at medium difficulty and adjust based on performance
     let baseDifficulty = 5;
     
@@ -23,7 +30,7 @@ export class AssessmentService {
 
   static async generateNextQuestion(
     sessionId: string,
-    subtest: SubtestName,
+    subtest: string,
     questionIndex: number,
     participantInfo: ParticipantInfo,
     previousResponses: any[] = [],
@@ -42,7 +49,7 @@ export class AssessmentService {
   }
 
   static async scoreUserResponse(
-    subtest: SubtestName,
+    subtest: string,
     question: any,
     response: string,
     participantInfo: ParticipantInfo,

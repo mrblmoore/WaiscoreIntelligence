@@ -58,7 +58,7 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
         <div className="text-center space-y-4">
           <div className="flex items-center justify-center space-x-3">
             <Brain className="text-clinical-blue text-4xl" />
-            <h1 className="text-3xl font-bold text-slate-900">myIQlabs</h1>
+            <h1 className="text-3xl font-bold text-slate-900">The Animus Project</h1>
           </div>
           <p className="text-slate-600">Professional Cognitive Assessment Platform</p>
         </div>
