@@ -67,7 +67,7 @@ export default function AuthPage() {
       queryClient.setQueryData(['/api/auth/me'], user);
       toast({
         title: "Account created!",
-        description: `Welcome to myIQlabs, ${user.username}`,
+        description: `Welcome to The Animus Project, ${user.username}`,
       });
       setLocation('/');
     },

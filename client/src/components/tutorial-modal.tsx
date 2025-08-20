@@ -15,8 +15,13 @@ export default function TutorialModal({ isOpen, onStartTest }: TutorialModalProp
   const [hasReadTutorial, setHasReadTutorial] = useState(false);
 
   const handleStartTest = () => {
-    if (hasReadTutorial) {
+    console.log('Start test clicked, hasReadTutorial:', hasReadTutorial);
+    console.log('onStartTest available:', !!onStartTest);
+    if (hasReadTutorial && onStartTest) {
+      console.log('Calling onStartTest');
       onStartTest();
+    } else {
+      console.log('Cannot start test - either tutorial not read or onStartTest not available');
     }
   };
 

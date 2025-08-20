@@ -6,7 +6,9 @@ import { AssessmentService } from "./services/assessment";
 import { nanoid } from "nanoid";
 import session from "express-session";
 import { authRouter } from "./auth";
+import { setupOAuth } from "./oauth";
 import MemoryStore from "memorystore";
+import passport from "passport";
 
 declare module "express-session" {
   interface SessionData {
@@ -33,6 +35,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }));
 
+  // Setup Passport
+  app.use(passport.initialize());
+  app.use(passport.session());
+  
+  // Setup OAuth
+  setupOAuth(app);
+  
   // Auth routes
   app.use("/api/auth", authRouter);
   

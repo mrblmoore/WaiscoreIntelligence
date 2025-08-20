@@ -6,6 +6,19 @@ import type { Express } from 'express';
 
 // OAuth configuration
 export function setupOAuth(app: Express) {
+  // Passport serialization
+  passport.serializeUser((user: any, done) => {
+    done(null, user.id);
+  });
+
+  passport.deserializeUser(async (id: string, done) => {
+    try {
+      const user = await storage.getUser(Number(id));
+      done(null, user);
+    } catch (error) {
+      done(error, null);
+    }
+  });
   // Google OAuth Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     passport.use(new GoogleStrategy({
