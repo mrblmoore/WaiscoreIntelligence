@@ -110,8 +110,10 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
   };
 
   const handleSubmit = (data: ParticipantInfo) => {
+    console.log('Intake form handleSubmit called with data:', data);
     // Auto-determine test type based on age
     const testType = data.age < 16 ? "child" : "adult";
+    console.log('Calling onSubmit with testType:', testType);
     onSubmit({ ...data, testType });
   };
 

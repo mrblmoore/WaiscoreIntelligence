@@ -94,8 +94,10 @@ export default function Assessment() {
   }, [currentSessionId, sessionData]);
 
   const handleStartAssessment = (participantInfo: any) => {
+    console.log('handleStartAssessment called with:', participantInfo);
     // Show tutorial before starting assessment
     setShowTutorial(true);
+    console.log('Tutorial modal should now be visible');
     // Store participant info temporarily
     sessionStorage.setItem('pendingParticipantInfo', JSON.stringify(participantInfo));
   };
