@@ -43,6 +43,29 @@ export default function Assessment() {
   // Create new assessment session
   const createSessionMutation = useMutation({
     mutationFn: async (participantInfo: any) => {
+      console.log('Making API request to start assessment...');
+      // Check if user is authenticated first
+      try {
+        const authCheck = await fetch('/api/auth/me', { credentials: 'include' });
+        console.log('Auth check response:', authCheck.status, authCheck.statusText);
+        if (!authCheck.ok) {
+          console.log('User not authenticated, creating guest session...');
+          const guestResponse = await fetch('/api/auth/guest', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          if (!guestResponse.ok) {
+            throw new Error('Failed to create guest session');
+          }
+          console.log('Guest session created successfully');
+        } else {
+          console.log('User already authenticated');
+        }
+      } catch (authError) {
+        console.error('Authentication check failed:', authError);
+      }
+      
       const response = await apiRequest("POST", "/api/assessment/start", participantInfo);
       return response.json();
     },
@@ -55,6 +78,7 @@ export default function Assessment() {
       });
     },
     onError: (error: any) => {
+      console.error('Assessment start error:', error);
       toast({
         title: "Error",
         description: error.message,
