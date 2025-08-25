@@ -95,13 +95,13 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel>{t('auth.email')}</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                               <Input
                                 type="email"
-                                placeholder="Enter your email"
+                                placeholder={t('auth.enterEmail')}
                                 className="pl-10"
                                 {...field}
                               />
@@ -117,13 +117,13 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel>{t('auth.password')}</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                               <Input
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Enter your password"
+                                placeholder={t('auth.enterPassword')}
                                 className="pl-10 pr-10"
                                 {...field}
                               />
@@ -152,7 +152,7 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       className="w-full"
                       disabled={isLoading}
                     >
-                      {isLoading ? "Signing In..." : "Sign In"}
+                      {isLoading ? t('auth.signingIn') : t('auth.signIn')}
                     </Button>
                   </form>
                 </Form>
@@ -166,12 +166,12 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       name="username"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Username</FormLabel>
+                          <FormLabel>{t('auth.username')}</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                               <Input
-                                placeholder="Choose a username"
+                                placeholder={t('auth.chooseUsername')}
                                 className="pl-10"
                                 {...field}
                               />
@@ -187,13 +187,13 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel>{t('auth.email')}</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                               <Input
                                 type="email"
-                                placeholder="Enter your email"
+                                placeholder={t('auth.enterEmail')}
                                 className="pl-10"
                                 {...field}
                               />
@@ -209,13 +209,13 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel>{t('auth.password')}</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                               <Input
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Create a password (min 6 characters)"
+                                placeholder={t('auth.createPassword')}
                                 className="pl-10 pr-10"
                                 {...field}
                               />
@@ -244,7 +244,7 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                       className="w-full"
                       disabled={isLoading}
                     >
-                      {isLoading ? "Creating Account..." : "Create Account"}
+                      {isLoading ? t('auth.creatingAccount') : t('auth.createAccount')}
                     </Button>
                   </form>
                 </Form>
@@ -258,7 +258,7 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-slate-500">Or continue with</span>
+                  <span className="bg-white px-2 text-slate-500">{t('auth.orContinueWith')}</span>
                 </div>
               </div>
               
@@ -309,16 +309,16 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
               onClick={onGuestAccess}
               disabled={isLoading}
             >
-              Continue as Guest
+              {t('auth.continueAsGuest')}
             </Button>
 
             <div className="text-xs text-slate-500 text-center space-y-1">
-              <p><strong>Account Benefits:</strong></p>
+              <p><strong>{t('auth.accountBenefits')}</strong></p>
               <ul className="space-y-1">
-                <li>• Save and track your test scores over time</li>
-                <li>• Compare progress with previous assessments</li>
-                <li>• Get personalized improvement recommendations</li>
-                <li>• Retake every 30 days to monitor improvement</li>
+                <li>• {t('auth.benefit1')}</li>
+                <li>• {t('auth.benefit2')}</li>
+                <li>• {t('auth.benefit3')}</li>
+                <li>• {t('auth.benefit4')}</li>
               </ul>
             </div>
           </CardContent>

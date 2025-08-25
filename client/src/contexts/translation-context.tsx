@@ -23,6 +23,14 @@ const translations = {
     "auth.benefit3": "Get personalized improvement recommendations",
     "auth.benefit4": "Retake every 30 days to monitor improvement",
     "auth.selectLanguage": "Select Language",
+    "auth.enterEmail": "Enter your email",
+    "auth.enterPassword": "Enter your password",
+    "auth.chooseUsername": "Choose a username", 
+    "auth.createPassword": "Create a password (min 6 characters)",
+    "auth.createAccount": "Create Account",
+    "auth.creatingAccount": "Creating Account...",
+    "auth.signingIn": "Signing in...",
+    "auth.orContinueWith": "Or continue with",
     
     // Common
     "common.loading": "Loading...",
@@ -53,6 +61,14 @@ const translations = {
     "auth.benefit3": "Recibe recomendaciones de mejora personalizadas",
     "auth.benefit4": "Repite cada 30 días para monitorear la mejora",
     "auth.selectLanguage": "Seleccionar Idioma",
+    "auth.enterEmail": "Ingresa tu correo electrónico",
+    "auth.enterPassword": "Ingresa tu contraseña",
+    "auth.chooseUsername": "Elige un nombre de usuario",
+    "auth.createPassword": "Crea una contraseña (mínimo 6 caracteres)",
+    "auth.createAccount": "Crear Cuenta",
+    "auth.creatingAccount": "Creando Cuenta...",
+    "auth.signingIn": "Iniciando sesión...",
+    "auth.orContinueWith": "O continúa con",
     
     // Common
     "common.loading": "Cargando...",
@@ -83,6 +99,14 @@ const translations = {
     "auth.benefit3": "व्यक्तिगत सुधार सिफारिशें प्राप्त करें",
     "auth.benefit4": "सुधार की निगरानी के लिए हर 30 दिन में दोबारा लें",
     "auth.selectLanguage": "भाषा चुनें",
+    "auth.enterEmail": "अपना ईमेल दर्ज करें",
+    "auth.enterPassword": "अपना पासवर्ड दर्ज करें",
+    "auth.chooseUsername": "एक उपयोगकर्ता नाम चुनें",
+    "auth.createPassword": "एक पासवर्ड बनाएं (न्यूनतम 6 अक्षर)",
+    "auth.createAccount": "खाता बनाएं",
+    "auth.creatingAccount": "खाता बना रहे हैं...",
+    "auth.signingIn": "साइन इन कर रहे हैं...",
+    "auth.orContinueWith": "या इसके साथ जारी रखें",
     
     // Common
     "common.loading": "लोड हो रहा है...",
@@ -113,6 +137,14 @@ const translations = {
     "auth.benefit3": "Receba recomendações de melhoria personalizadas",
     "auth.benefit4": "Refaça a cada 30 dias para monitorar a melhoria",
     "auth.selectLanguage": "Selecionar Idioma",
+    "auth.enterEmail": "Digite seu email",
+    "auth.enterPassword": "Digite sua senha",
+    "auth.chooseUsername": "Escolha um nome de usuário",
+    "auth.createPassword": "Crie uma senha (mínimo 6 caracteres)",
+    "auth.createAccount": "Criar Conta",
+    "auth.creatingAccount": "Criando Conta...",
+    "auth.signingIn": "Entrando...",
+    "auth.orContinueWith": "Ou continue com",
     
     // Common
     "common.loading": "Carregando...",
@@ -143,6 +175,14 @@ const translations = {
     "auth.benefit3": "获得个性化改进建议",
     "auth.benefit4": "每30天重新测试以监控改进",
     "auth.selectLanguage": "选择语言",
+    "auth.enterEmail": "输入您的邮箱",
+    "auth.enterPassword": "输入您的密码",
+    "auth.chooseUsername": "选择用户名",
+    "auth.createPassword": "创建密码（至少6个字符）",
+    "auth.createAccount": "创建账户",
+    "auth.creatingAccount": "正在创建账户...",
+    "auth.signingIn": "正在登录...",
+    "auth.orContinueWith": "或继续使用",
     
     // Common
     "common.loading": "加载中...",
@@ -173,6 +213,14 @@ const translations = {
     "auth.benefit3": "Recevez des recommandations d'amélioration personnalisées",
     "auth.benefit4": "Reprenez tous les 30 jours pour surveiller l'amélioration",
     "auth.selectLanguage": "Sélectionner la Langue",
+    "auth.enterEmail": "Entrez votre email",
+    "auth.enterPassword": "Entrez votre mot de passe",
+    "auth.chooseUsername": "Choisissez un nom d'utilisateur",
+    "auth.createPassword": "Créez un mot de passe (minimum 6 caractères)",
+    "auth.createAccount": "Créer un compte",
+    "auth.creatingAccount": "Création du compte...",
+    "auth.signingIn": "Connexion...",
+    "auth.orContinueWith": "Ou continuez avec",
     
     // Common
     "common.loading": "Chargement...",
@@ -203,6 +251,14 @@ const translations = {
     "auth.benefit3": "Erhalten Sie personalisierte Verbesserungsempfehlungen",
     "auth.benefit4": "Wiederholen Sie alle 30 Tage, um Verbesserungen zu überwachen",
     "auth.selectLanguage": "Sprache auswählen",
+    "auth.enterEmail": "E-Mail eingeben",
+    "auth.enterPassword": "Passwort eingeben",
+    "auth.chooseUsername": "Benutzername wählen",
+    "auth.createPassword": "Passwort erstellen (mindestens 6 Zeichen)",
+    "auth.createAccount": "Konto erstellen",
+    "auth.creatingAccount": "Konto wird erstellt...",
+    "auth.signingIn": "Anmelden...",
+    "auth.orContinueWith": "Oder fortfahren mit",
     
     // Common  
     "common.loading": "Wird geladen...",
@@ -233,6 +289,14 @@ const translations = {
     "auth.benefit3": "احصل على توصيات تحسين شخصية",
     "auth.benefit4": "أعد الاختبار كل 30 يومًا لمراقبة التحسن",
     "auth.selectLanguage": "اختيار اللغة",
+    "auth.enterEmail": "أدخل بريدك الإلكتروني",
+    "auth.enterPassword": "أدخل كلمة المرور",
+    "auth.chooseUsername": "اختر اسم مستخدم",
+    "auth.createPassword": "إنشاء كلمة مرور (على الأقل 6 أحرف)",
+    "auth.createAccount": "إنشاء حساب",
+    "auth.creatingAccount": "جارٍ إنشاء الحساب...",
+    "auth.signingIn": "جارٍ تسجيل الدخول...",
+    "auth.orContinueWith": "أو استمر باستخدام",
     
     // Common
     "common.loading": "جارٍ التحميل...",
@@ -263,6 +327,14 @@ const translations = {
     "auth.benefit3": "Pata mapendekezo ya uimarishaji yanayokufaa",
     "auth.benefit4": "Rudia kila siku 30 kufuatilia uimarishaji",
     "auth.selectLanguage": "Chagua Lugha",
+    "auth.enterEmail": "Weka barua pepe yako",
+    "auth.enterPassword": "Weka nenosiri lako",
+    "auth.chooseUsername": "Chagua jina la mtumiaji",
+    "auth.createPassword": "Unda nenosiri (angalau herufi 6)",
+    "auth.createAccount": "Unda Akaunti",
+    "auth.creatingAccount": "Inaunda Akaunti...",
+    "auth.signingIn": "Inaingia...",
+    "auth.orContinueWith": "Au endelea na",
     
     // Common
     "common.loading": "Inapakia...",
