@@ -464,7 +464,9 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
 
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(handleSubmit, (errors) => {
+            console.log('Form validation errors:', errors);
+          })} className="space-y-6">
             {renderStep()}
 
             {/* Navigation Buttons */}
@@ -485,6 +487,11 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
                   type="submit"
                   disabled={isLoading}
                   className="flex items-center space-x-2 bg-clinical-blue hover:bg-clinical-blue/90"
+                  onClick={() => {
+                    console.log('Start Assessment button clicked');
+                    console.log('Form values:', form.getValues());
+                    console.log('Form errors:', form.formState.errors);
+                  }}
                 >
                   <span>{isLoading ? 'Starting Assessment...' : 'Start Assessment'}</span>
                   <Brain className="h-4 w-4" />
