@@ -158,9 +158,10 @@ authRouter.get("/me", async (req: Request, res: Response) => {
     }
 
     // Get user from database
+    const userId = typeof req.session.userId === 'string' ? parseInt(req.session.userId) : req.session.userId;
     const user = await db.select()
       .from(users)
-      .where(eq(users.id, parseInt(req.session.userId)))
+      .where(eq(users.id, userId))
       .limit(1);
 
     if (user.length === 0) {

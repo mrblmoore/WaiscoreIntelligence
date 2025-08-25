@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { participantInfoSchema, type ParticipantInfo, ADULT_TEST_CONFIGURATIONS, CHILD_TEST_CONFIGURATIONS } from "@shared/schema";
+import { useLanguage } from "@/contexts/language-context";
 
 interface IntakeWizardProps {
   onSubmit: (data: ParticipantInfo) => void;
@@ -26,11 +27,13 @@ const STEPS = [
 
 export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
+  const { currentLanguage } = useLanguage();
   
   const form = useForm<ParticipantInfo>({
     resolver: zodResolver(participantInfoSchema),
     defaultValues: {
       age: 18,
+      preferredLanguage: currentLanguage,
       education: "high_school",
       occupation: "",
       nativeLanguages: "",

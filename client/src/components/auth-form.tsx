@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { loginSchema, registerSchema } from "@shared/schema";
 import { z } from "zod";
+import LanguageSelector from "@/components/language-selector";
 
 interface AuthFormProps {
   onLogin: (email: string, password: string) => void;
@@ -320,6 +321,11 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
             </div>
           </CardContent>
         </Card>
+
+        {/* Language Selector */}
+        <div className="flex justify-center">
+          <LanguageSelector />
+        </div>
       </div>
     </div>
   );

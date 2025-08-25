@@ -8,6 +8,7 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   isGuest: boolean("is_guest").default(false),
+  preferredLanguage: text("preferred_language").default("en"),
   lastTestDate: timestamp("last_test_date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -41,6 +42,7 @@ export const questions = pgTable("questions", {
 // Zod schemas
 export const participantInfoSchema = z.object({
   age: z.number().min(6).max(100),
+  preferredLanguage: z.enum(["en", "es", "hi", "pt", "zh", "fr", "de", "ar", "sw"]).default("en"),
   education: z.enum([
     "elementary",
     "middle_school",

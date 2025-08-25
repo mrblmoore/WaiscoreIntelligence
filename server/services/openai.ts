@@ -24,6 +24,23 @@ export interface ScoringRequest {
 export async function generateQuestion(request: QuestionGenerationRequest): Promise<any> {
   const { subtest, difficulty, participantInfo, previousResponses, previousConcepts } = request;
   const isChild = participantInfo.age < 16;
+  
+  // Language mapping for OpenAI prompts
+  const languageMapping: { [key: string]: string } = {
+    en: "English",
+    es: "Spanish (Español)",
+    hi: "Hindi (हिन्दी)",
+    pt: "Portuguese (Português)",
+    zh: "Chinese (中文)",
+    fr: "French (Français)",
+    de: "German (Deutsch)",
+    ar: "Arabic (العربية)",
+    sw: "Swahili (Kiswahili)"
+  };
+  
+  const targetLanguage = participantInfo.preferredLanguage || 'en';
+  const languageName = languageMapping[targetLanguage] || "English";
+  const isMultilingual = targetLanguage !== 'en';
 
   // Use extracted concepts for better diversity tracking
   const conceptsUsed = previousConcepts && previousConcepts.length > 0 
@@ -34,11 +51,16 @@ export async function generateQuestion(request: QuestionGenerationRequest): Prom
         .join('; ') || 'None';
   
   const assessmentType = isChild ? "WISC-V (child)" : "WAIS-IV (adult)";
+  const languageInstruction = isMultilingual 
+    ? `\n\nCRITICAL LANGUAGE REQUIREMENT: Generate the question in ${languageName}. The entire question text, instructions, and expected answer should be in ${languageName}. However, keep the JSON field names in English (question, expectedAnswer, etc.).`
+    : '';
+    
   const systemPrompt = `You are a licensed clinical psychologist trained in administering ${assessmentType} cognitive assessments. Generate a ${subtest} question appropriate for:
 - Age: ${participantInfo.age}
 - Education: ${participantInfo.education}
 - Native Language(s): ${participantInfo.nativeLanguages}
 - Cultural Background: ${participantInfo.culturalBackground || 'Not specified'}
+- Assessment Language: ${languageName}${languageInstruction}
 
 CRITICAL: AVOID REPEATING CONCEPTS! Previously covered topics/words: ${conceptsUsed}
 - Generate questions about COMPLETELY DIFFERENT concepts/words
@@ -373,6 +395,27 @@ Include subtle emotional biases in reasoning tasks.`;
 
 export async function scoreResponse(request: ScoringRequest): Promise<any> {
   const { subtest, question, response, participantInfo, timeSpent } = request;
+  
+  // Language mapping for scoring context
+  const languageMapping: { [key: string]: string } = {
+    en: "English",
+    es: "Spanish (Español)",
+    hi: "Hindi (हिन्दी)", 
+    pt: "Portuguese (Português)",
+    zh: "Chinese (中文)",
+    fr: "French (Français)",
+    de: "German (Deutsch)",
+    ar: "Arabic (العربية)",
+    sw: "Swahili (Kiswahili)"
+  };
+  
+  const targetLanguage = participantInfo.preferredLanguage || 'en';
+  const languageName = languageMapping[targetLanguage] || "English";
+  const isMultilingual = targetLanguage !== 'en';
+  
+  const languageNote = isMultilingual 
+    ? `\n\nLANGUAGE CONSIDERATIONS: The participant's response is in ${languageName}. Evaluate the conceptual understanding and reasoning quality, not language fluency. Consider that complex cognitive concepts may be expressed differently across languages. Focus on the cognitive content rather than linguistic precision.`
+    : '';
 
   const systemPrompt = `You are a licensed clinical psychologist trained in administering and interpreting WAIS-IV cognitive assessments. Evaluate the following response using the enhanced 5-point scoring system:
 
@@ -388,7 +431,8 @@ Consider the participant's background:
 - Education: ${participantInfo.education}  
 - Native Language(s): ${participantInfo.nativeLanguages}
 - Cultural Background: ${participantInfo.culturalBackground || 'Not specified'}
-- Learning considerations: ${JSON.stringify(participantInfo.conditions)}
+- Assessment Language: ${languageName}
+- Learning considerations: ${JSON.stringify(participantInfo.conditions)}${languageNote}
 
 Use the full 0-4 range to capture nuanced performance differences. Consider cultural context and educational background when scoring. Provide appropriate credit for responses that show reasoning relative to background.
 
