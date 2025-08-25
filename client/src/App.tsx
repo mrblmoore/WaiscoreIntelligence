@@ -4,6 +4,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/contexts/language-context";
+import { TranslationProvider } from "@/contexts/translation-context";
 import NotFound from "@/pages/not-found";
 import Assessment from "@/pages/assessment";
 import QuestionReview from "@/pages/question-review";
@@ -57,10 +58,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <TranslationProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </TranslationProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

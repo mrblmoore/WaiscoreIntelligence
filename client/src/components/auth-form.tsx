@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { loginSchema, registerSchema } from "@shared/schema";
 import { z } from "zod";
 import LanguageSelector from "@/components/language-selector";
+import { useTranslation } from "@/contexts/translation-context";
 
 interface AuthFormProps {
   onLogin: (email: string, password: string) => void;
@@ -26,6 +27,7 @@ type RegisterData = z.infer<typeof registerSchema>;
 export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading, error }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
+  const { t } = useTranslation();
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
@@ -59,17 +61,17 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
         <div className="text-center space-y-4">
           <div className="flex items-center justify-center space-x-3">
             <Brain className="text-clinical-blue text-4xl" />
-            <h1 className="text-3xl font-bold text-slate-900">The Animus Project</h1>
+            <h1 className="text-3xl font-bold text-slate-900">{t('auth.title')}</h1>
           </div>
-          <p className="text-slate-600">Professional Cognitive Assessment Platform</p>
+          <p className="text-slate-600">{t('auth.subtitle')}</p>
         </div>
 
         {/* Auth Card */}
         <Card className="border-0 shadow-lg">
           <CardHeader className="space-y-1 pb-4">
-            <CardTitle className="text-2xl text-center">Get Started</CardTitle>
+            <CardTitle className="text-2xl text-center">{t('auth.getStarted')}</CardTitle>
             <p className="text-sm text-slate-600 text-center">
-              Sign in to track your progress or continue as guest
+              {t('auth.signInDescription')}
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -81,8 +83,8 @@ export default function AuthForm({ onLogin, onRegister, onGuestAccess, isLoading
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Sign In</TabsTrigger>
-                <TabsTrigger value="register">Sign Up</TabsTrigger>
+                <TabsTrigger value="login">{t('auth.signIn')}</TabsTrigger>
+                <TabsTrigger value="register">{t('auth.signUp')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login" className="space-y-4 mt-6">

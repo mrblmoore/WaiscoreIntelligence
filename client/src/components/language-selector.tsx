@@ -7,9 +7,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLanguage, type LanguageCode } from "@/contexts/language-context";
+import { useTranslation } from "@/contexts/translation-context";
 
 export default function LanguageSelector() {
   const { currentLanguage, setLanguage, getLanguage, getAllLanguages } = useLanguage();
+  const { t } = useTranslation();
   const languages = getAllLanguages();
   const current = getLanguage(currentLanguage);
 
@@ -20,7 +22,7 @@ export default function LanguageSelector() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="sm" className="h-auto p-2 text-sm">
             <span className="mr-2">{current.flag}</span>
-            <span className="hidden sm:inline">Select Language</span>
+            <span className="hidden sm:inline">{t('auth.selectLanguage')}</span>
             <span className="sm:hidden">{current.name}</span>
           </Button>
         </DropdownMenuTrigger>
