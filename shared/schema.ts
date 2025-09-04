@@ -54,7 +54,7 @@ export const participantInfoSchema = z.object({
     "masters",
     "doctorate"
   ]),
-  occupation: z.string().min(1),
+  occupation: z.string().optional().default(""),
   nativeLanguages: z.string().min(1),
   culturalBackground: z.string().optional(),
   conditions: z.object({

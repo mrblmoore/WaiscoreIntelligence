@@ -35,11 +35,11 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
       age: 18,
       preferredLanguage: currentLanguage,
       education: "high_school",
-      occupation: "",
+      occupation: "Not specified",
       nativeLanguages: "",
       culturalBackground: "",
       conditions: {
-        none: false,
+        none: true,
         adhd: false,
         asd: false,
         anxiety: false,
@@ -63,7 +63,7 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
         sleepQuality: "good",
         sleepHours: 7,
         substances: {
-          none: false,
+          none: true,
           stimulants: false,
           antidepressants: false,
           sleep_meds: false,
@@ -110,10 +110,8 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
   };
 
   const handleSubmit = (data: ParticipantInfo) => {
-    console.log('Intake form handleSubmit called with data:', data);
     // Auto-determine test type based on age
     const testType = data.age < 16 ? "child" : "adult";
-    console.log('Calling onSubmit with testType:', testType);
     onSubmit({ ...data, testType });
   };
 
@@ -464,9 +462,7 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
 
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit, (errors) => {
-            console.log('Form validation errors:', errors);
-          })} className="space-y-6">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
             {renderStep()}
 
             {/* Navigation Buttons */}
@@ -487,11 +483,6 @@ export default function IntakeWizard({ onSubmit, isLoading }: IntakeWizardProps)
                   type="submit"
                   disabled={isLoading}
                   className="flex items-center space-x-2 bg-clinical-blue hover:bg-clinical-blue/90"
-                  onClick={() => {
-                    console.log('Start Assessment button clicked');
-                    console.log('Form values:', form.getValues());
-                    console.log('Form errors:', form.formState.errors);
-                  }}
                 >
                   <span>{isLoading ? 'Starting Assessment...' : 'Start Assessment'}</span>
                   <Brain className="h-4 w-4" />
